@@ -1,0 +1,275 @@
+---
+title: "Distribution Charts"
+subtitle: "Histogram, density, ECDF, box, violin, ridgeline, beeswarm, QQ and more"
+description: "Every common way to show how a variable is spread, with simple data.table + ggplot2 code."
+---
+
+## Setup
+
+```r
+library(data.table)
+library(ggplot2)
+
+theme_set(theme_minimal(base_size = 12))
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+dia <- as.data.table(diamonds)
+dia <- dia[sample(.N, 3000)]
+```
+
+## Summary statistics first
+
+Always compute the numbers before you draw the picture.
+
+```r
+stats <- dt[, .(n = .N,
+                mean = mean(mpg),
+                median = median(mpg),
+                sd = sd(mpg),
+                q25 = quantile(mpg, 0.25),
+                q75 = quantile(mpg, 0.75)), by = cyl]
+stats
+```
+
+---
+
+## One variable
+
+### Histogram
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_histogram(bins = 12, fill = "#2d6be4", colour = "white")
+```
+
+### Histogram with a fixed bin width
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_histogram(binwidth = 2.5, fill = "#12a36a", colour = "white")
+```
+
+### Histogram + density overlay
+
+```r
+ggplot(dt, aes(x = mpg, y = after_stat(density))) +
+  geom_histogram(bins = 12, fill = "grey85", colour = "white") +
+  geom_density(colour = "#e84855", linewidth = 1)
+```
+
+### Frequency polygon
+
+```r
+ggplot(dt, aes(x = mpg, colour = cyl)) +
+  geom_freqpoly(bins = 10, linewidth = 1)
+```
+
+### Density plot
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_density(fill = "#2d6be4", alpha = 0.4)
+```
+
+### Density by group
+
+```r
+ggplot(dt, aes(x = mpg, fill = cyl)) +
+  geom_density(alpha = 0.5)
+```
+
+### Density with mean line
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_density(fill = "grey85") +
+  geom_vline(xintercept = dt[, mean(mpg)], colour = "#e84855", linetype = "dashed")
+```
+
+### ECDF (cumulative distribution)
+
+```r
+ggplot(dt, aes(x = mpg, colour = cyl)) +
+  stat_ecdf(linewidth = 1)
+```
+
+### Dot plot
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_dotplot(binwidth = 1, fill = "#d4a017")
+```
+
+### Rug plot
+
+```r
+ggplot(dt, aes(x = mpg)) +
+  geom_density() +
+  geom_rug(colour = "#e84855")
+```
+
+---
+
+## One variable by group
+
+### Box plot
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_boxplot(show.legend = FALSE)
+```
+
+### Notched box plot
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg)) +
+  geom_boxplot(notch = TRUE, fill = "#2d6be4", alpha = 0.5)
+```
+
+### Violin plot
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_violin(show.legend = FALSE)
+```
+
+### Violin + box plot
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_violin(alpha = 0.5, show.legend = FALSE) +
+  geom_boxplot(width = 0.12, fill = "white")
+```
+
+### Box plot + jittered points
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey90") +
+  geom_jitter(aes(colour = cyl), width = 0.15, size = 2, show.legend = FALSE)
+```
+
+### Strip chart
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, colour = cyl)) +
+  geom_jitter(width = 0.1, size = 2.5, show.legend = FALSE)
+```
+
+### Mean and error bars
+
+```r
+err <- dt[, .(avg = mean(mpg), se = sd(mpg) / sqrt(.N)), by = cyl]
+
+ggplot(err, aes(x = cyl, y = avg)) +
+  geom_col(fill = "#2d6be4", alpha = 0.7) +
+  geom_errorbar(aes(ymin = avg - se, ymax = avg + se), width = 0.2)
+```
+
+### Ridgeline plot
+
+```r
+library(ggridges)
+
+ggplot(dia, aes(x = price, y = cut, fill = cut)) +
+  geom_density_ridges(alpha = 0.7, show.legend = FALSE) +
+  labs(y = NULL)
+```
+
+### Ridgeline with gradient fill
+
+```r
+ggplot(dia, aes(x = carat, y = cut, fill = after_stat(x))) +
+  geom_density_ridges_gradient(scale = 2) +
+  scale_fill_viridis_c() +
+  labs(y = NULL, fill = "Carat")
+```
+
+### Beeswarm plot
+
+```r
+library(ggbeeswarm)
+
+ggplot(dt, aes(x = cyl, y = mpg, colour = cyl)) +
+  geom_beeswarm(size = 2.5, show.legend = FALSE)
+```
+
+### Quasirandom (violin-shaped) points
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, colour = cyl)) +
+  geom_quasirandom(size = 2.5, show.legend = FALSE)
+```
+
+### Raincloud plot
+
+```r
+ggplot(dt, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_violin(alpha = 0.5, width = 0.8, show.legend = FALSE) +
+  geom_boxplot(width = 0.1, fill = "white", outlier.shape = NA) +
+  geom_jitter(width = 0.05, size = 1.5, alpha = 0.6, show.legend = FALSE) +
+  coord_flip()
+```
+
+---
+
+## Checking normality
+
+### QQ plot
+
+```r
+ggplot(dt, aes(sample = mpg)) +
+  geom_qq(colour = "#2d6be4") +
+  geom_qq_line(colour = "#e84855")
+```
+
+### QQ plot by group
+
+```r
+ggplot(dt, aes(sample = mpg, colour = cyl)) +
+  geom_qq() +
+  geom_qq_line()
+```
+
+### Histogram against a theoretical normal curve
+
+```r
+mu <- dt[, mean(mpg)]
+sdv <- dt[, sd(mpg)]
+
+ggplot(dt, aes(x = mpg)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 12, fill = "grey85", colour = "white") +
+  stat_function(fun = dnorm, args = list(mean = mu, sd = sdv), colour = "#e84855", linewidth = 1)
+```
+
+---
+
+## Faceted distributions
+
+```r
+ggplot(dia, aes(x = price)) +
+  geom_histogram(bins = 30, fill = "#2d6be4") +
+  facet_wrap(~ cut, scales = "free_y")
+```
+
+```r
+ggplot(dia, aes(x = price, fill = cut)) +
+  geom_density(alpha = 0.6, show.legend = FALSE) +
+  facet_grid(cut ~ .)
+```
+
+---
+
+## Which distribution chart should I use?
+
+| Situation | Use |
+|-----------|-----|
+| One variable, large sample | histogram or density |
+| Compare 2-4 groups | overlaid density, box plot |
+| Compare many groups | ridgeline, violin |
+| Small sample | beeswarm, strip chart, dot plot |
+| Cumulative questions ("what share is below X?") | ECDF |
+| Test normality | QQ plot |
+| Show shape and summary together | violin + box, raincloud |

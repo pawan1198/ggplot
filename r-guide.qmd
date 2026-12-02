@@ -237,13 +237,55 @@ subset(mtcars, select = c("mpg", "cyl", "hp")) -> small_df
 mtcars[mtcars$mpg > 25, ]        # filter rows
 mtcars[, c("mpg", "hp")]          # select columns
 
-# dplyr (tidyverse) — most readable
-library(dplyr)
-mtcars |> filter(mpg > 25)
-mtcars |> select(mpg, cyl, hp)
-mtcars |> arrange(desc(mpg))
-mtcars |> mutate(kpl = mpg * 0.425)
+# data.table — the style used in the rest of this guide
+library(data.table)
+cars <- as.data.table(mtcars, keep.rownames = "car")
+
+cars[mpg > 25]                  # filter rows
+cars[, .(car, mpg, cyl, hp)]    # select columns
+cars[order(-mpg)]               # sort, highest first
+cars[, kpl := mpg * 0.425]      # add a column
 ```
+
+---
+
+## data.table in 60 seconds
+
+`data.table` is a fast, compact upgrade of the data frame. Its single pattern is `DT[i, j, by]`: **filter rows** (`i`), **compute columns** (`j`), **grouped by** (`by`).
+
+```r
+library(data.table)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+
+dt[cyl == 4]                                   # i: filter rows
+dt[, .(car, mpg)]                              # j: pick columns
+dt[, .(avg_mpg = mean(mpg))]                   # j: summarise
+dt[, .(avg_mpg = mean(mpg), n = .N), by = cyl] # by: summarise per group
+dt[, kpl := mpg * 0.425]                       # := adds a column by reference
+dt[, size := fcase(wt < 2.5, "Light", wt < 3.5, "Medium", default = "Heavy")]
+dt[order(-mpg)][1:5]                           # sort and take the top 5
+```
+
+```r
+# Reshape: wide <-> long
+wide <- dt[, .(avg_mpg = mean(mpg)), by = .(cyl, am)]
+dcast(wide, cyl ~ am, value.var = "avg_mpg")
+
+long <- melt(dt[, .(car, mpg, hp, wt)], id.vars = "car")
+long
+```
+
+| Pattern | Meaning |
+|---------|---------|
+| `DT[x > 5]` | Keep rows where `x > 5` |
+| `DT[, .(a, b)]` | Select columns `a` and `b` |
+| `DT[, .(m = mean(x)), by = g]` | Mean of `x` for each `g` |
+| `DT[, new := x * 2]` | Add or change a column in place |
+| `.N` | Number of rows (per group with `by`) |
+| `.I` | Row number |
+| `fifelse()`, `fcase()` | Fast if/else and case-when |
+| `melt()`, `dcast()` | Wide to long and back |
 
 ---
 

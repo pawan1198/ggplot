@@ -7,15 +7,16 @@ description: "Complete guide to drawing bar charts in R. Covers Base R barplot()
 ## Example data
 
 ```r
+library(data.table)
 # df1 — four groups, simple values
-df1 <- data.frame(
+df1 <- data.table(
   values = c(5, 2, 7, 2),
   group  = LETTERS[1:4]       # "A", "B", "C", "D"
 )
 df1
 
 # df2 — four main groups, each with two subgroups
-df2 <- data.frame(
+df2 <- data.table(
   values    = c(3, 2, 6, 3, 4, 3, 8, 2),
   maingroup = rep(LETTERS[1:4], each = 2),
   subgroup  = letters[1:2]    # "a", "b"
@@ -174,14 +175,13 @@ ggplot(df2, aes(x = maingroup, y = values, fill = subgroup)) +
 ### With percentage labels inside bars
 
 ```r
-library(dplyr)
+library(data.table)
 library(scales)
 
-df2_pct <- df2 |>
-  group_by(maingroup) |>
-  mutate(pct = values / sum(values))
+df2 <- as.data.table(df2)
+df2[, pct := values / sum(values), by = maingroup]
 
-ggplot(df2_pct, aes(x = maingroup, y = values, fill = subgroup)) +
+ggplot(df2, aes(x = maingroup, y = values, fill = subgroup)) +
   geom_bar(stat = "identity", position = "fill") +
   geom_text(aes(label = percent(pct, accuracy = 1)),
             position = position_fill(vjust = 0.5),
@@ -253,14 +253,12 @@ ggplot(df2, aes(x = maingroup, y = values, fill = subgroup)) +
 ## Extra: error bars on bar charts
 
 ```r
-library(dplyr)
+library(data.table)
 library(ggplot2)
 
 # Summarise mtcars
-summary_df <- mtcars |>
-  group_by(cyl) |>
-  summarise(mean_mpg = mean(mpg),
-            se       = sd(mpg) / sqrt(n()))
+summary_df <- as.data.table(mtcars)[, .(mean_mpg = mean(mpg),
+                                        se       = sd(mpg) / sqrt(.N)), by = cyl]
 
 ggplot(summary_df, aes(x = factor(cyl), y = mean_mpg, fill = factor(cyl))) +
   geom_col(alpha = 0.85) +

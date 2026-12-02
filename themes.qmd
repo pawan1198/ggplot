@@ -68,7 +68,7 @@ library(ggthemes)
 
 ### Available themes
 
-```r
+```text
 theme_base()            theme_calc()
 theme_clean()           theme_economist()
 theme_excel()           theme_excel_new()
@@ -206,7 +206,7 @@ library(ggdark)
 
 ### Dark theme functions
 
-```r
+```text
 dark_theme_gray()       dark_theme_bw()
 dark_theme_linedraw()   dark_theme_light()
 dark_theme_dark()       dark_theme_minimal()
@@ -300,7 +300,7 @@ ggthemr_reset()
 
 ### Available palettes
 
-```r
+```text
 ggthemr("flat")           ggthemr("flat dark")
 ggthemr("camouflage")     ggthemr("carrot")
 ggthemr("chalk")          ggthemr("copper")

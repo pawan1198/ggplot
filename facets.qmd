@@ -20,6 +20,7 @@ Two main functions:
 ## Sample data
 
 ```r
+library(data.table)
 library(ggplot2)
 
 # Simulate data with 4 groups
@@ -30,7 +31,7 @@ group  <- ifelse(x < 0.4, "G1",
            ifelse(x < 0.6, "G2",
             ifelse(x < 0.8, "G3", "G4")))
 x      <- x + runif(length(x), -0.5, 0.5)
-df     <- data.frame(x = x, y = y, group = group)
+df     <- data.table(x = x, y = y, group = group)
 
 # All data coloured by group — can get crowded
 ggplot(df, aes(x = x, y = y, colour = group)) +
@@ -141,7 +142,7 @@ group1 <- ifelse(x < 0.4, "G1", ifelse(x < 0.6, "G2",
            ifelse(x < 0.8, "G3", "G4")))
 group2 <- ifelse(y < 0.5, "A", "B")
 x      <- x + runif(length(x), -0.5, 0.5)
-df2    <- data.frame(x = x, y = y, group1 = group1, group2 = group2)
+df2    <- data.table(x = x, y = y, group1 = group1, group2 = group2)
 ```
 
 ### Basic formula syntax
@@ -294,7 +295,7 @@ ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 0.8) +
   facet_wrap(~ factor(gear),
              nrow           = 1,
-             labeller       = labeller(.default = function(x) paste0(x, " gears")),
+             labeller       = label_both,
              strip.position = "bottom") +
   scale_colour_manual(
     values = c("4" = "#e84855", "6" = "#2d6be4", "8" = "#12a36a"),

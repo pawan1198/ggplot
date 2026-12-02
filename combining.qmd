@@ -108,7 +108,7 @@ wrap_plots(p1, p2, p3, p4,
            widths  = c(1, 0.5),
            heights = c(0.5, 1))
 
-# From a list (e.g. from lapply)
+# From a list of plots
 plot_list <- list(p1, p2, p3, p4)
 wrap_plots(plot_list, ncol = 2)
 ```

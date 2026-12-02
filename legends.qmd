@@ -9,9 +9,10 @@ description: "Complete guide to ggplot2 legends — auto-creation, title methods
 A legend appears automatically whenever you map a variable to `colour`, `fill`, `shape`, `size`, `alpha`, or `linetype` inside `aes()`. No extra code needed.
 
 ```r
+library(data.table)
 # Sample data used throughout this page
 set.seed(1)
-df <- data.frame(
+df <- data.table(
   x     = c(rnorm(300, -3, 1.5), rnorm(300, 0, 1)),
   group = c(rep("A", 300), rep("B", 300))
 )
@@ -32,7 +33,7 @@ ggplot(df, aes(x = x, colour = group)) +
 
 # Scatter with colour
 set.seed(1)
-df2 <- data.frame(x = runif(200),
+df2 <- data.table(x = runif(200),
                   y = 3 * runif(200)^2 + rnorm(200, sd = 2.5),
                   group = ifelse(runif(200) < 0.5, "A", "B"))
 

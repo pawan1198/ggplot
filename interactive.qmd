@@ -1,0 +1,174 @@
+---
+title: "Interactive Charts"
+subtitle: "ggiraph (tooltips, hover, selection, toolbar), plotly, and other JavaScript chart libraries"
+description: "Make ggplot2 charts interactive with ggiraph and friends, using simple data.table code."
+---
+
+## Setup
+
+```r
+install.packages("ggiraph")
+```
+
+```r
+library(data.table)
+library(ggplot2)
+library(ggiraph)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+dt[, tip := paste0(car, "\n", mpg, " mpg | ", hp, " hp")]
+```
+
+## ggiraph in three steps
+
+1. Use the `_interactive` version of a geom (`geom_point_interactive()`).
+2. Add `tooltip`, `data_id` (and optionally `onclick`) to `aes()`.
+3. Wrap the plot in `girafe(ggobj = p)`.
+
+### Interactive scatter plot
+
+```r
+p <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl, tooltip = tip, data_id = car)) +
+  geom_point_interactive(size = 4)
+
+girafe(ggobj = p)
+```
+
+### Hover, selection, toolbar and sizing options
+
+```r
+girafe(ggobj = p, width_svg = 7, height_svg = 5,
+       options = list(
+         opts_hover(css = "fill:#e84855;stroke:black;r:6pt;"),
+         opts_hover_inv(css = "opacity:0.25;"),
+         opts_selection(type = "multiple", css = "fill:#2d6be4;stroke:black;"),
+         opts_toolbar(saveaspng = TRUE),
+         opts_sizing(rescale = TRUE)
+       ))
+```
+
+| Function | Controls |
+|----------|----------|
+| `opts_tooltip()` | Tooltip look, offset, opacity |
+| `opts_hover()` | CSS for the hovered element |
+| `opts_hover_inv()` | CSS for everything *not* hovered |
+| `opts_hover_key()` | Hover for legend keys |
+| `opts_selection()` | Click selection (`single` / `multiple`) |
+| `opts_zoom()` | Mouse-wheel zoom and pan |
+| `opts_toolbar()` | Toolbar position, PNG download, lasso |
+| `opts_sizing()` | Rescaling and width behaviour |
+
+### Interactive bar chart
+
+```r
+bar <- dt[, .(avg_mpg = round(mean(mpg), 1), n = .N), by = cyl]
+bar[, tip := paste0(n, " cars\nAverage: ", avg_mpg, " mpg")]
+
+p <- ggplot(bar, aes(x = cyl, y = avg_mpg, fill = cyl, tooltip = tip, data_id = cyl)) +
+  geom_col_interactive(show.legend = FALSE)
+
+girafe(ggobj = p, options = list(opts_hover(css = "fill:#e84855;")))
+```
+
+### Interactive line chart
+
+```r
+eco <- as.data.table(economics)
+eco[, yr := year(date)]
+annual <- eco[, .(avg = round(mean(unemploy))), by = yr]
+annual[, tip := paste0(yr, ": ", avg)]
+
+p <- ggplot(annual, aes(x = yr, y = avg)) +
+  geom_line(colour = "grey60") +
+  geom_point_interactive(aes(tooltip = tip, data_id = yr), size = 2, colour = "#2d6be4")
+
+girafe(ggobj = p)
+```
+
+### Interactive heatmap
+
+```r
+heat <- dt[, .(avg_mpg = round(mean(mpg), 1)), by = .(cyl, gear)]
+heat[, tip := paste0(cyl, " cyl / ", gear, " gears: ", avg_mpg, " mpg")]
+
+p <- ggplot(heat, aes(x = factor(gear), y = cyl, fill = avg_mpg, tooltip = tip, data_id = tip)) +
+  geom_tile_interactive(colour = "white")
+
+girafe(ggobj = p)
+```
+
+### Interactive box plot
+
+```r
+p <- ggplot(dt, aes(x = cyl, y = mpg, fill = cyl, tooltip = cyl, data_id = cyl)) +
+  geom_boxplot_interactive(show.legend = FALSE)
+
+girafe(ggobj = p)
+```
+
+### Linked charts (hover in one, highlight in the other)
+
+Give both charts the same `data_id`, combine with patchwork, and pass the result to `girafe()`.
+
+```r
+library(patchwork)
+
+left <- ggplot(bar, aes(x = cyl, y = avg_mpg, fill = cyl, data_id = cyl, tooltip = tip)) +
+  geom_col_interactive(show.legend = FALSE)
+
+right <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl, data_id = cyl, tooltip = tip)) +
+  geom_point_interactive(size = 3, show.legend = FALSE)
+
+girafe(ggobj = left + right, options = list(opts_hover(css = "fill:#e84855;stroke:#e84855;")))
+```
+
+### Clickable points
+
+```r
+dt[, link := paste0("window.open('https://www.google.com/search?q=", gsub(" ", "+", car), "')")]
+
+p <- ggplot(dt, aes(x = wt, y = mpg, tooltip = car, data_id = car, onclick = link)) +
+  geom_point_interactive(size = 4, colour = "#2d6be4")
+
+girafe(ggobj = p)
+```
+
+### Interactive geoms available
+
+Most geoms have an `_interactive` twin that accepts `tooltip`, `data_id` and `onclick`:
+
+`geom_point_interactive()` · `geom_line_interactive()` · `geom_path_interactive()` · `geom_col_interactive()` · `geom_bar_interactive()` · `geom_tile_interactive()` · `geom_rect_interactive()` · `geom_polygon_interactive()` · `geom_boxplot_interactive()` · `geom_histogram_interactive()` · `geom_area_interactive()` · `geom_ribbon_interactive()` · `geom_segment_interactive()` · `geom_text_interactive()` · `geom_label_interactive()` · `geom_violin_interactive()` · `geom_smooth_interactive()` · `geom_hline_interactive()` · `geom_vline_interactive()` · `geom_sf_interactive()`
+
+---
+
+## plotly — convert any ggplot
+
+```r
+install.packages("plotly")
+library(plotly)
+
+p <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl, text = car)) + geom_point(size = 3)
+
+ggplotly(p, tooltip = c("text", "x", "y"))
+```
+
+## Other interactive chart libraries
+
+| Package | Strength | Example |
+|---------|----------|---------|
+| `plotly` | Zoom, hover, 3D, animation | `ggplotly(p)` |
+| `ggiraph` | Pure ggplot2 syntax, tooltips, selection | `girafe(ggobj = p)` |
+| `highcharter` | Highcharts JS, polished business charts | `hchart(dt, "scatter", hcaes(x = wt, y = mpg, group = cyl))` |
+| `echarts4r` | Apache ECharts, large data, maps | `e <- e_charts(dt, wt); e_scatter(e, mpg)` |
+| `dygraphs` | Time series with range selector | `dygraph(xts_object)` |
+| `leaflet` | Interactive maps | `m <- leaflet(cities); m <- addTiles(m); addMarkers(m, ~lon, ~lat)` |
+| `DT` | Interactive tables | `datatable(dt)` |
+| `reactable` | Interactive tables, sparklines | `reactable(dt)` |
+| `visNetwork` | Interactive networks | `visNetwork(nodes, edges)` |
+| `crosstalk` | Link widgets together | `SharedData$new(dt)` |
+
+::: {.callout-note}
+## Shiny
+A Shiny app needs a `server` function, which the "no custom functions" rule for this guide excludes, so no Shiny app is included. A `girafe()` chart works as-is in Quarto and HTML reports; when you later move it into Shiny, use `girafeOutput()` and `renderGirafe()`.
+:::

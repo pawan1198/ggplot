@@ -1,0 +1,212 @@
+---
+title: "Related Visualization Libraries"
+subtitle: "Packages that work alongside ggplot2: data, colour, layout, tables, maps, networks, interactive, 3D, reporting"
+description: "A map of the R data-visualization ecosystem beyond ggplot2, with install commands and short, loop-free examples."
+---
+
+## The recommended stack
+
+| Job | Package | Why |
+|-----|---------|-----|
+| Data work | `data.table` | Fast, compact `DT[i, j, by]` syntax |
+| Plotting | `ggplot2` | Grammar of graphics |
+| Interactivity | `ggiraph` | Pure ggplot2 syntax, tooltips and hover |
+| Combine plots | `patchwork` | Operator-based layout |
+| Tables | `gt` | Publication-quality tables |
+| Reporting | `quarto` | Code, text and charts in one document |
+| Colour | `viridis`, `scales` | Colour-blind-safe palettes and axis formatting |
+
+```r
+install.packages(c("data.table", "ggplot2", "ggiraph", "patchwork", "gt", "scales", "viridis"))
+```
+
+---
+
+## Data preparation
+
+| Package | Purpose | Key functions |
+|---------|---------|---------------|
+| `data.table` | Fast data manipulation | `DT[i, j, by]`, `:=`, `melt()`, `dcast()`, `fcase()`, `fread()` |
+| `tidyr` | Reshape | `pivot_longer()`, `pivot_wider()` |
+| `dplyr` | Verb-based manipulation | `filter()`, `mutate()`, `summarise()` |
+| `forcats` | Factor handling | `fct_reorder()`, `fct_lump()` |
+| `lubridate` | Dates and times | `ymd()`, `floor_date()` |
+| `stringr` | Text | `str_detect()`, `str_replace()` |
+| `janitor` | Cleaning | `clean_names()`, `tabyl()` |
+
+```r
+library(data.table)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+dt[, .(avg_mpg = mean(mpg), n = .N), by = cyl]
+```
+
+## Scales, colour and fonts
+
+| Package | Purpose | Example |
+|---------|---------|---------|
+| `scales` | Axis labels and breaks | `label_comma()`, `label_percent()`, `label_dollar()` |
+| `viridis` | Colour-blind-safe palettes | `scale_fill_viridis_c()` |
+| `RColorBrewer` | ColorBrewer palettes | `scale_fill_brewer()` |
+| `paletteer` | 2,000+ palettes | `scale_colour_paletteer_d()` |
+| `colorspace` | Perceptual palettes | `scale_colour_discrete_qualitative()` |
+| `scico` | Scientific colour maps | `scale_fill_scico()` |
+| `showtext` | Google Fonts in plots | `showtext_auto()`, `font_add_google()` |
+| `ragg` | High-quality PNG device | `agg_png()` |
+| `camcorder` | Record and save every plot | `gg_record()` |
+
+```r
+library(scales)
+library(ggplot2)
+
+ggplot(dt, aes(x = wt, y = hp * 1000)) +
+  geom_point() +
+  scale_y_continuous(labels = label_comma()) +
+  scale_x_continuous(labels = label_number(suffix = " k lbs"))
+```
+
+## Layout
+
+| Package | Purpose |
+|---------|---------|
+| `patchwork` | `p1 + p2`, `p1 / p2`, `plot_annotation()` |
+| `cowplot` | `plot_grid()`, `draw_label()` |
+| `gridExtra` | `grid.arrange()`, `tableGrob()` |
+
+```r
+library(patchwork)
+
+left  <- ggplot(dt, aes(x = wt, y = mpg)) + geom_point()
+right <- ggplot(dt, aes(x = cyl, y = mpg)) + geom_boxplot()
+
+left + right + plot_annotation(title = "Two views", tag_levels = "A")
+```
+
+## Tables
+
+| Package | Purpose | Key functions |
+|---------|---------|---------------|
+| `gt` | Publication-quality tables | `gt()`, `tab_header()`, `fmt_number()`, `data_color()` |
+| `gtExtras` | Sparklines and themes for gt | `gt_plt_bar()`, `gt_theme_nytimes()` |
+| `kableExtra` | Styled tables for Quarto/LaTeX | `kbl()`, `kable_styling()` |
+| `flextable` | Word and PowerPoint tables | `flextable()` |
+| `DT` | Interactive tables | `datatable()` |
+| `reactable` | Interactive tables | `reactable()` |
+| `modelsummary` | Regression tables | `modelsummary()` |
+
+```r
+library(gt)
+
+summary_tbl <- dt[, .(Cars = .N, `Avg MPG` = round(mean(mpg), 1), `Avg HP` = round(mean(hp))), by = cyl]
+
+gt(summary_tbl)
+```
+
+## Interactive charts
+
+| Package | Strength |
+|---------|----------|
+| `ggiraph` | ggplot2 with tooltips, hover and selection |
+| `plotly` | Zoom, hover, 3D, animation; `ggplotly()` converts any ggplot |
+| `highcharter` | Highcharts JS |
+| `echarts4r` | Apache ECharts |
+| `dygraphs` | Time series |
+| `crosstalk` | Link widgets together |
+
+See [Interactive Charts](interactive.qmd) for examples.
+
+## Maps
+
+| Package | Purpose | Key functions |
+|---------|---------|---------------|
+| `sf` | Vector spatial data | `st_read()`, `st_transform()`, `geom_sf()` |
+| `terra` | Raster spatial data | `rast()`, `plot()` |
+| `tmap` | Thematic maps | `tm_shape()`, `tm_polygons()` |
+| `mapview` | Quick interactive maps | `mapview()` |
+| `leaflet` | Interactive web maps | `leaflet()`, `addTiles()` |
+| `rnaturalearth` | Free world map data | `ne_countries()` |
+| `maps` | Basic map outlines | `map_data()` |
+| `ggspatial` | Scale bar, north arrow | `annotation_scale()` |
+
+```r
+library(sf)
+
+nc <- st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+
+ggplot(nc) +
+  geom_sf(aes(fill = BIR74)) +
+  scale_fill_viridis_c() +
+  labs(fill = "Births 1974")
+```
+
+## Networks, trees and hierarchies
+
+| Package | Purpose |
+|---------|---------|
+| `igraph` | Network analysis |
+| `tidygraph` | Tidy network data |
+| `ggraph` | ggplot2 grammar for networks |
+| `visNetwork` | Interactive networks |
+| `networkD3` | D3 networks, Sankey |
+| `treemapify` | Treemaps in ggplot2 |
+| `treemap` | Treemaps |
+| `ape` | Phylogenetic trees |
+
+## 3D and animation
+
+| Package | Purpose |
+|---------|---------|
+| `plotly`, `rgl`, `rayshader`, `scatterplot3d`, `plot3D` | 3D charts |
+| `gganimate`, `gifski`, `av`, `magick` | Animation and rendering |
+
+See [3D Charts](charts-3d.qmd) and [Animation](animation.qmd).
+
+## Reporting and dashboards
+
+| Package | Purpose |
+|---------|---------|
+| `quarto` | Reports, websites, books, dashboards |
+| `rmarkdown`, `knitr` | R Markdown reports |
+| `flexdashboard` | Simple dashboards |
+| `shiny` | Web apps |
+| `bslib` | Bootstrap themes for Shiny and Quarto |
+
+## Other plotting systems
+
+| System | Notes |
+|--------|-------|
+| Base R `graphics` | `plot()`, `hist()`, `barplot()`, `boxplot()` — always available |
+| `lattice` | Trellis plots, the predecessor of faceting |
+| `grid` | The low-level system ggplot2 is built on |
+| `ComplexHeatmap` | Annotated heatmaps (Bioconductor) |
+| `plot3D` | Base-style 3D plots |
+
+```r
+hist(dt$mpg, col = "#2d6be4", border = "white", main = "Base R histogram")
+boxplot(mpg ~ cyl, data = dt, col = "#12a36a")
+plot(dt$wt, dt$mpg, pch = 19, col = "#e84855")
+```
+
+## Time series and statistics helpers
+
+| Package | Purpose |
+|---------|---------|
+| `forecast`, `fable`, `feasts` | Forecasts and time-series plots |
+| `tsibble` | Tidy time-series data |
+| `broom` | Tidy model output for plotting |
+| `performance` | Model checks and plots |
+| `marginaleffects` | Predictions and effects to plot |
+| `survival`, `survminer` | Survival curves |
+
+## Choosing between them
+
+| If you need... | Use |
+|----------------|-----|
+| Static, publication-quality charts | `ggplot2` |
+| Hover tooltips with ggplot2 syntax | `ggiraph` |
+| Zoom, 3D and animation in one tool | `plotly` |
+| A map | `sf` + `ggplot2`, or `leaflet` for interactive |
+| A table in a report | `gt` |
+| A whole report or website | `quarto` |

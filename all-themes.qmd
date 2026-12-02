@@ -1,0 +1,357 @@
+---
+title: "All Themes & Theme Packages"
+subtitle: "Every built-in theme, every ggthemes theme, and the main theme libraries — with an economic-style theme and the full theme() element list"
+description: "A side-by-side reference of ggplot2 theme functions and theme packages: ggthemes, cowplot, ggpubr, hrbrthemes, ggdark, mdthemes, ggthemr, ggtech, ggprism, see and more."
+---
+
+## One plot, many themes
+
+Every example below reuses the same plot `p`, so you can compare themes directly.
+
+```r
+library(data.table)
+library(ggplot2)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+p <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point(size = 2.5) +
+  labs(title = "Weight vs MPG", subtitle = "mtcars, 1974", colour = "Cylinders",
+       x = "Weight (1,000 lbs)", y = "Miles per gallon")
+```
+
+---
+
+## Built-in ggplot2 themes
+
+```r
+p + theme_grey()
+p + theme_bw()
+p + theme_linedraw()
+p + theme_light()
+p + theme_dark()
+p + theme_minimal()
+p + theme_classic()
+p + theme_void()
+p + theme_test()
+```
+
+| Theme | Look | Use for |
+|-------|------|---------|
+| `theme_grey()` / `theme_gray()` | Grey panel, white grid (default) | Exploration |
+| `theme_bw()` | White panel, black frame | Papers and print |
+| `theme_linedraw()` | Thin black lines everywhere | Technical figures |
+| `theme_light()` | Light grey lines and frame | Subtle gridlines |
+| `theme_dark()` | Dark grey panel | Bright colours on dark |
+| `theme_minimal()` | No frame, light grid | Slides and reports |
+| `theme_classic()` | Axis lines only, no grid | Journal-style |
+| `theme_void()` | Nothing at all | Maps, pie charts, custom art |
+| `theme_test()` | For visual unit tests | ggplot2 developers |
+
+All accept `base_size`, `base_family`, `base_line_size` and `base_rect_size`:
+
+```r
+p + theme_minimal(base_size = 16)
+p + theme_bw(base_family = "serif")
+```
+
+### Managing themes
+
+```r
+theme_get()                          # inspect the current theme
+old <- theme_set(theme_minimal())    # set a global theme (returns the old one)
+theme_update(legend.position = "top")  # tweak the current global theme
+theme_set(old)                       # restore
+```
+
+---
+
+## ggthemes — all themes
+
+```r
+install.packages("ggthemes")
+library(ggthemes)
+```
+
+```r
+p + theme_base()
+p + theme_calc() + scale_colour_calc()
+p + theme_clean()
+p + theme_economist() + scale_colour_economist()
+p + theme_economist_white() + scale_colour_economist()
+p + theme_excel() + scale_colour_excel()
+p + theme_excel_new() + scale_colour_excel_new()
+p + theme_few() + scale_colour_few()
+p + theme_fivethirtyeight() + scale_colour_fivethirtyeight()
+p + theme_foundation()
+p + theme_gdocs() + scale_colour_gdocs()
+p + theme_hc() + scale_colour_hc()
+p + theme_igray()
+p + theme_pander() + scale_colour_pander()
+p + theme_par()
+p + theme_solarized() + scale_colour_solarized()
+p + theme_solarized_2() + scale_colour_solarized()
+p + theme_solid()
+p + theme_stata() + scale_colour_stata()
+p + theme_tufte()
+p + theme_wsj() + scale_colour_wsj()
+```
+
+| Theme | Inspired by |
+|-------|-------------|
+| `theme_economist()` / `theme_economist_white()` | The Economist |
+| `theme_fivethirtyeight()` | FiveThirtyEight |
+| `theme_wsj()` | The Wall Street Journal |
+| `theme_stata()` | Stata graphs |
+| `theme_excel()` / `theme_excel_new()` | Microsoft Excel |
+| `theme_gdocs()` | Google Docs charts |
+| `theme_hc()` | Highcharts |
+| `theme_calc()` | LibreOffice Calc |
+| `theme_few()` | Stephen Few |
+| `theme_tufte()` | Edward Tufte (minimal ink) |
+| `theme_solarized()` / `theme_solarized_2()` | Solarized colour scheme |
+| `theme_pander()` | pander package |
+| `theme_base()` / `theme_par()` | Base R graphics |
+| `theme_clean()`, `theme_igray()`, `theme_solid()` | Clean, grey, blank styles |
+| `theme_foundation()` | A blank base for writing your own |
+| `theme_map()` | Maps (no axes) |
+
+---
+
+## An economic-style theme
+
+You can use the Economist look directly:
+
+```r
+p + theme_economist() + scale_colour_economist() + theme(legend.position = "top")
+p + theme_economist_white() + scale_colour_economist()
+```
+
+Or set it once for the whole document:
+
+```r
+theme_set(theme_economist_white(base_size = 12))
+p + scale_colour_economist()
+```
+
+### Build your own economic-style theme (sequential code, no function)
+
+A theme is just an object. Store it once and add it to any plot:
+
+```r
+econ_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title.position = "plot",
+    plot.title          = element_text(face = "bold", size = 16, hjust = 0),
+    plot.subtitle       = element_text(colour = "grey40", margin = margin(b = 10)),
+    plot.caption        = element_text(colour = "grey50", hjust = 0),
+    panel.grid.major.x  = element_blank(),
+    panel.grid.minor    = element_blank(),
+    panel.grid.major.y  = element_line(colour = "grey85"),
+    axis.line.x         = element_line(colour = "grey30"),
+    axis.ticks.x        = element_line(colour = "grey30"),
+    legend.position     = "top",
+    legend.title        = element_blank(),
+    plot.margin         = margin(14, 14, 14, 14)
+  )
+
+p + scale_colour_manual(values = c("#006ba2", "#e3120b", "#3ebcd2")) + econ_theme
+```
+
+---
+
+## cowplot themes
+
+```r
+install.packages("cowplot")
+library(cowplot)
+```
+
+```r
+p + theme_cowplot()
+p + theme_minimal_grid()
+p + theme_minimal_hgrid()
+p + theme_minimal_vgrid()
+p + theme_half_open()
+p + cowplot::theme_map()
+p + theme_nothing()
+```
+
+## ggpubr themes
+
+```r
+install.packages("ggpubr")
+library(ggpubr)
+```
+
+```r
+p + theme_pubr()
+p + theme_pubclean()
+p + theme_classic2()
+p + theme_transparent()
+```
+
+---
+
+## Theme libraries — code only
+
+These need to be installed first.
+
+### hrbrthemes — typography-centric
+
+```r
+install.packages("hrbrthemes")
+library(hrbrthemes)
+
+p + theme_ipsum()
+p + theme_ipsum_rc()
+p + theme_ipsum_ps()
+p + theme_ipsum_pub()
+p + theme_ipsum_es()
+p + theme_ipsum_tw()
+p + theme_ft_rc()
+p + theme_modern_rc()
+p + theme_ipsum() + scale_colour_ipsum()
+```
+
+### ggdark — dark mode
+
+```r
+install.packages("ggdark")
+library(ggdark)
+
+p + dark_theme_gray()
+p + dark_theme_bw()
+p + dark_theme_minimal()
+p + dark_theme_classic()
+p + dark_theme_linedraw()
+p + dark_theme_light()
+p + dark_theme_void()
+p + dark_mode(theme_economist())       # dark version of ANY theme
+```
+
+### mdthemes — Markdown in titles
+
+```r
+install.packages("mdthemes")
+library(mdthemes)
+
+p + labs(title = "**Weight** vs *MPG*") + md_theme_minimal()
+p + labs(title = "**Weight** vs *MPG*") + md_theme_bw()
+```
+
+### ggthemr — global palette themes
+
+```r
+remotes::install_github("Mikata-Project/ggthemr")
+library(ggthemr)
+
+ggthemr("flat")
+p
+ggthemr_reset()
+```
+
+Available themes: `flat`, `flat dark`, `camouflage`, `chalk`, `copper`, `dust`, `earth`, `fresh`, `grape`, `grass`, `greyscale`, `light`, `lilac`, `pale`, `sea`, `sky`, `solarized`.
+
+### ggtech — tech-company styles
+
+```r
+remotes::install_github("ricardo-bion/ggtech")
+library(ggtech)
+
+p + theme_tech(theme = "airbnb") + scale_colour_tech(theme = "airbnb")
+```
+
+Styles: `airbnb`, `facebook`, `google`, `etsy`, `twitter`, `X23andme`.
+
+### Other theme packages
+
+| Package | Main functions | Style |
+|---------|----------------|-------|
+| `ggprism` | `theme_prism()`, `scale_colour_prism()` | GraphPad Prism look |
+| `see` | `theme_modern()`, `theme_abyss()`, `theme_lucid()`, `theme_blackboard()` | easystats themes |
+| `tvthemes` | `theme_avatar()`, `theme_simpsons()`, `theme_spongebob()` | TV-show themes |
+| `ggpomological` | `theme_pomological()` | Watercolour fruit-painting look |
+| `bbplot` | `bbc_style()` | BBC News |
+| `jtools` | `theme_apa()` | APA journal style |
+| `ggeasy` | `easy_remove_legend()`, `easy_rotate_x_labels()` | Shortcuts for common `theme()` tweaks |
+| `thematic` | `thematic_on()` | Match plot colours to a Shiny or Quarto theme |
+
+```r
+library(ggprism)
+p + theme_prism()
+```
+
+---
+
+## ggsci — journal and TV colour palettes
+
+```r
+install.packages("ggsci")
+library(ggsci)
+```
+
+```r
+p + scale_colour_npg()
+p + scale_colour_aaas()
+p + scale_colour_lancet()
+p + scale_colour_jco()
+p + scale_colour_nejm()
+p + scale_colour_jama()
+p + scale_colour_d3()
+p + scale_colour_futurama()
+p + scale_colour_simpsons()
+p + scale_colour_startrek()
+p + scale_colour_uchicago()
+```
+
+## Other palette libraries
+
+| Package | Provides |
+|---------|----------|
+| built-in | `scale_colour_viridis_d()`, `scale_colour_brewer()`, `scale_colour_grey()`, `scale_colour_hue()` |
+| `RColorBrewer` | ColorBrewer palettes |
+| `viridis` | Colourblind-safe viridis palettes |
+| `paletteer` | One interface to 2,000+ palettes from many packages |
+| `colorspace` | Perceptual palettes and colour-blindness simulation |
+| `scico` | Scientific colour maps |
+| `MetBrewer` | Palettes from Metropolitan Museum paintings |
+| `wesanderson` | Wes Anderson film palettes |
+| `khroma` | Colour-blind-safe palettes by Paul Tol |
+
+```r
+p + scale_colour_brewer(palette = "Set1")
+p + scale_colour_viridis_d(option = "plasma")
+p + scale_colour_manual(values = c("#e84855", "#2d6be4", "#12a36a"))
+```
+
+---
+
+## Every `theme()` element
+
+```r
+p + theme(
+  line = element_line(), rect = element_rect(), text = element_text(), title = element_text(),
+  aspect.ratio = 1
+)
+```
+
+| Group | Elements |
+|-------|----------|
+| Global | `line`, `rect`, `text`, `title`, `point`, `polygon`, `geom`, `spacing`, `margins`, `aspect.ratio` |
+| Axis text and titles | `axis.title`, `axis.title.x`, `axis.title.x.top`, `axis.title.x.bottom`, `axis.title.y`, `axis.title.y.left`, `axis.title.y.right`, `axis.text`, `axis.text.x`, `axis.text.x.top`, `axis.text.x.bottom`, `axis.text.y`, `axis.text.y.left`, `axis.text.y.right` |
+| Axis lines and ticks | `axis.ticks`, `axis.ticks.x`, `axis.ticks.y`, `axis.ticks.length`, `axis.ticks.length.x`, `axis.ticks.length.y`, `axis.line`, `axis.line.x`, `axis.line.y` |
+| Legend | `legend.background`, `legend.margin`, `legend.spacing`, `legend.spacing.x`, `legend.spacing.y`, `legend.key`, `legend.key.size`, `legend.key.height`, `legend.key.width`, `legend.text`, `legend.text.position`, `legend.title`, `legend.title.position`, `legend.position`, `legend.direction`, `legend.justification`, `legend.box`, `legend.box.just`, `legend.box.margin`, `legend.box.background`, `legend.box.spacing` |
+| Panel | `panel.background`, `panel.border`, `panel.spacing`, `panel.spacing.x`, `panel.spacing.y`, `panel.grid`, `panel.grid.major`, `panel.grid.minor`, `panel.grid.major.x`, `panel.grid.major.y`, `panel.grid.minor.x`, `panel.grid.minor.y`, `panel.ontop` |
+| Plot | `plot.background`, `plot.title`, `plot.title.position`, `plot.subtitle`, `plot.caption`, `plot.caption.position`, `plot.tag`, `plot.tag.position`, `plot.margin` |
+| Facet strips | `strip.background`, `strip.background.x`, `strip.background.y`, `strip.clip`, `strip.placement`, `strip.text`, `strip.text.x`, `strip.text.y`, `strip.switch.pad.grid`, `strip.switch.pad.wrap` |
+
+The four element constructors:
+
+```r
+element_text(family = "sans", face = "bold", colour = "black", size = 12, hjust = 0.5, vjust = 0.5, angle = 0, lineheight = 1, margin = margin(5, 5, 5, 5))
+element_line(colour = "grey50", linewidth = 0.5, linetype = "solid", lineend = "butt")
+element_rect(fill = "white", colour = "black", linewidth = 0.5, linetype = "solid")
+element_blank()
+```

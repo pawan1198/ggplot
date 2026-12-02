@@ -19,7 +19,7 @@ library(ggplot2)
 
 ## Basic Template
 
-```r
+```text
 ggplot(data = <DATA>, mapping = aes(<MAPPINGS>)) +
   <GEOM_FUNCTION>(
     mapping  = aes(<MAPPINGS>),

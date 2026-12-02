@@ -1,0 +1,19 @@
+[
+  {
+    "listing": "/index.html",
+    "items": [
+      "/r-guide.html",
+      "/ggplot2-intro.html",
+      "/chart-gallery.html",
+      "/distributions.html",
+      "/charts-2d.html",
+      "/charts-3d.html",
+      "/animation.html",
+      "/interactive.html",
+      "/all-geoms.html",
+      "/all-themes.html",
+      "/gg-ecosystem.html",
+      "/viz-libraries.html"
+    ]
+  }
+]

@@ -1,0 +1,287 @@
+---
+title: "The gg-Package Ecosystem"
+subtitle: "A curated catalogue of ggplot2 extension libraries named gg*, GG*, or built on ggplot2 — grouped by what they add"
+description: "Over 70 ggplot2 extension packages grouped by purpose, with install commands, key functions and short examples."
+---
+
+::: {.callout-note}
+## About this list
+The official [ggplot2 extensions gallery](https://exts.ggplot2.tidyverse.org/gallery/) registers 167 extensions and keeps growing. This page is a **curated catalogue** of the most widely used ones, not an exhaustive copy. "Source" tells you where to install from; a few packages move between CRAN and GitHub, so if `install.packages()` fails, check the package's GitHub page.
+:::
+
+## Install in bulk
+
+```r
+cran_pkgs <- c(
+  "ggplot2", "ggthemes", "ggdark", "ggprism", "ggsci", "ggrepel", "ggtext", "ggfittext",
+  "ggforce", "ggridges", "ggbeeswarm", "ggdist", "ggdensity", "ggpointdensity", "ggsignif", "ggpubr",
+  "ggstatsplot", "ggcorrplot", "GGally", "ggExtra", "ggside", "ggnewscale", "ggh4x", "ggfx",
+  "ggpattern", "ggimage", "ggraph", "ggnetwork", "ggalluvial", "ggbump", "ggstream", "ggparliament",
+  "ggpmisc", "ggwordcloud", "gghighlight", "ggmosaic", "ggVennDiagram", "ggvenn", "ggupset", "ggmap",
+  "ggspatial", "ggfortify", "ggeffects", "ggResidpanel", "ggplotify", "ggbreak", "ggcharts", "ggtern",
+  "ggdendro", "ggpol", "ggquiver", "ggrain", "ggeasy", "ggiraph", "ggiraphExtra", "gganimate",
+  "ggstats", "ggbraid", "ggdag", "ggsurvfit", "ggseg", "ggsoccer", "gggenes", "gglorenz", "ggmcmc", "ggedit"
+)
+install.packages(cran_pkgs)
+```
+
+```r
+remotes::install_github("Mikata-Project/ggthemr")
+remotes::install_github("ricardo-bion/ggtech")
+remotes::install_github("ricardo-bion/ggradar")
+remotes::install_github("davidsjoberg/ggsankey")
+remotes::install_github("AckerDWM/gg3D")
+remotes::install_github("teunbrand/gghalves")
+remotes::install_github("gadenbuie/ggpomological")
+```
+
+---
+
+## Text, labels and annotation
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggrepel` | Labels that do not overlap | `geom_text_repel()`, `geom_label_repel()` | CRAN |
+| `ggtext` | Markdown / HTML in text | `element_markdown()`, `geom_richtext()`, `geom_textbox()` | CRAN |
+| `ggfittext` | Text that fits inside a box | `geom_fit_text()` | CRAN |
+| `ggforce` | Annotation shapes, zooms, hulls | `geom_mark_ellipse()`, `geom_mark_hull()`, `facet_zoom()` | CRAN |
+| `ggbreak` | Broken axes | `scale_y_break()`, `scale_x_break()` | CRAN |
+| `ggwordcloud` | Word clouds | `geom_text_wordcloud()` | CRAN |
+
+## Themes, colour and style
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggthemes` | 20+ themes and palettes | `theme_economist()`, `theme_wsj()`, `theme_fivethirtyeight()` | CRAN |
+| `ggdark` | Dark versions of any theme | `dark_theme_gray()`, `dark_mode()` | CRAN |
+| `ggprism` | GraphPad Prism look | `theme_prism()` | CRAN |
+| `ggsci` | Journal and TV palettes | `scale_colour_npg()`, `scale_fill_lancet()` | CRAN |
+| `ggthemr` | Global palette themes | `ggthemr("flat")` | GitHub |
+| `ggtech` | Tech-company styles | `theme_tech()` | GitHub |
+| `ggpomological` | Watercolour style | `theme_pomological()` | GitHub |
+| `ggeasy` | Shortcuts for `theme()` | `easy_remove_legend()`, `easy_move_legend()` | CRAN |
+| `ggnewscale` | Several colour scales in one plot | `new_scale_colour()`, `new_scale_fill()` | CRAN |
+| `ggfx` | Shadows, blur, glow | `with_shadow()`, `with_blur()`, `with_outer_glow()` | CRAN |
+| `ggpattern` | Pattern fills | `geom_col_pattern()` | CRAN |
+| `ggimage` | Images as points, axes, labels | `geom_image()`, `geom_emoji()` | CRAN |
+
+## New geoms and chart types
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggridges` | Ridgeline plots | `geom_density_ridges()` | CRAN |
+| `ggbeeswarm` | Beeswarm points | `geom_beeswarm()`, `geom_quasirandom()` | CRAN |
+| `ggdist` | Distribution and uncertainty | `stat_halfeye()`, `stat_pointinterval()`, `stat_dots()` | CRAN |
+| `ggdensity` | Highest-density regions | `geom_hdr()` | CRAN |
+| `ggpointdensity` | Scatter coloured by density | `geom_pointdensity()` | CRAN |
+| `gghalves` | Half violins, half boxes | `geom_half_violin()`, `geom_half_boxplot()` | GitHub |
+| `ggrain` | Raincloud plots | `geom_rain()` | CRAN |
+| `ggbump` | Bump charts | `geom_bump()` | CRAN |
+| `ggstream` | Streamgraphs | `geom_stream()` | CRAN |
+| `ggradar` | Radar charts | `ggradar()` | GitHub |
+| `ggsankey` | Sankey diagrams | `geom_sankey()` | GitHub |
+| `ggalluvial` | Alluvial diagrams | `geom_alluvium()`, `geom_stratum()` | CRAN |
+| `ggparliament` | Parliament seat charts | `geom_parliament_seats()` | CRAN |
+| `ggVennDiagram` / `ggvenn` | Venn diagrams | `ggVennDiagram()`, `ggvenn()` | CRAN |
+| `ggupset` | UpSet plots | `scale_x_upset()` | CRAN |
+| `ggmosaic` | Mosaic plots | `geom_mosaic()` | CRAN |
+| `ggtern` | Ternary diagrams | `coord_tern()` | CRAN |
+| `ggpol` | Parliament and facet-axis charts | `geom_parliament()`, `geom_arcbar()` | CRAN |
+| `ggquiver` | Vector fields | `geom_quiver()` | CRAN |
+| `ggcharts` | Quick lollipop, bar, pyramid charts | `lollipop_chart()`, `bar_chart()` | CRAN |
+| `ggbraid` | Shaded area between two lines | `geom_braid()` | CRAN |
+| `ggsoccer` | Football pitches | `annotate_pitch()` | CRAN |
+| `gggenes` | Gene arrow maps | `geom_gene_arrow()` | CRAN |
+| `gg3D` | 3D scatter inside ggplot2 | `axes_3D()`, `stat_3D()` | GitHub |
+
+## Statistics, models and diagnostics
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggsignif` | Significance brackets | `geom_signif()` | CRAN |
+| `ggpubr` | Publication-ready stat plots | `ggboxplot()`, `ggscatter()`, `stat_compare_means()` | CRAN |
+| `ggstatsplot` | Plots with statistical results in the title | `ggbetweenstats()`, `ggscatterstats()` | CRAN |
+| `ggstats` | Stat helpers and model plots | `ggcoef_model()`, `stat_prop()` | CRAN |
+| `ggpmisc` | Fitted equations and peaks | `stat_poly_eq()`, `stat_peaks()` | CRAN |
+| `ggeffects` | Marginal effects plots | `ggpredict()` | CRAN |
+| `ggfortify` | `autoplot()` for many model classes | `autoplot()` | CRAN |
+| `ggResidpanel` | Residual diagnostics | `resid_panel()` | CRAN |
+| `ggsurvfit` | Survival curves | `ggsurvfit()` | CRAN |
+| `ggmcmc` | Bayesian MCMC diagnostics | `ggs()` | CRAN |
+| `ggcorrplot` | Correlation matrices | `ggcorrplot()` | CRAN |
+| `GGally` | Scatter matrices, parallel coordinates | `ggpairs()`, `ggcorr()`, `ggparcoord()`, `ggcoef()` | CRAN |
+| `gglorenz` | Lorenz curves (inequality) | `stat_lorenz()` | CRAN |
+| `ggdag` | Causal diagrams | `ggdag()` | CRAN |
+| `ggExtra` | Marginal histograms | `ggMarginal()` | CRAN |
+| `ggside` | Side panels on any plot | `geom_xsidedensity()`, `geom_ysidehistogram()` | CRAN |
+| `ggh4x` | Extra facets, axes and strips | `facet_nested()`, `facetted_pos_scales()` | CRAN |
+| `gghighlight` | Highlight lines or points that match a condition | `gghighlight()` | CRAN |
+
+## Layout and composition
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `patchwork` | Combine plots with operators | `+`, `/`, `plot_layout()` | CRAN |
+| `cowplot` | Publication layouts | `plot_grid()`, `draw_plot()` | CRAN |
+| `gridExtra` | Grid layouts, tables | `grid.arrange()`, `tableGrob()` | CRAN |
+| `ggplotify` | Convert base plots to ggplot | `as.ggplot()` | CRAN |
+| `ggedit` | Edit a ggplot interactively | `ggedit()` | CRAN |
+
+## Interactive and animated
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggiraph` | Tooltips, hover, selection | `girafe()`, `geom_point_interactive()` | CRAN |
+| `ggiraphExtra` | Ready-made interactive charts | `ggPieDonut()`, `ggRadar()` | CRAN |
+| `gganimate` | Animation | `transition_states()`, `transition_time()` | CRAN |
+
+## Maps, networks and domain-specific
+
+| Package | Adds | Key functions | Source |
+|---------|------|---------------|--------|
+| `ggmap` | Map tiles as a base layer | `get_stadiamap()`, `ggmap()` | CRAN |
+| `ggspatial` | Scale bars, north arrows | `annotation_scale()`, `annotation_north_arrow()` | CRAN |
+| `ggseg` | Brain atlas maps | `geom_brain()` | CRAN |
+| `ggraph` | Networks and trees | `ggraph()`, `geom_edge_link()`, `geom_node_point()` | CRAN |
+| `ggnetwork` | Networks as data frames | `ggnetwork()` | CRAN |
+| `ggdendro` | Dendrograms | `ggdendrogram()` | CRAN |
+| `ggtree` | Phylogenetic trees | `ggtree()` | Bioconductor |
+
+---
+
+## Short demos
+
+The demos below use packages available on CRAN. They use the same `dt` and plot `p` pattern as the rest of the guide.
+
+```r
+library(data.table)
+library(ggplot2)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+```
+
+### ggforce — highlight groups with ellipses (or hulls with `geom_mark_hull()`)
+
+```r
+library(ggforce)
+
+ggplot(dt, aes(x = wt, y = mpg, colour = cyl, fill = cyl)) +
+  geom_point() +
+  geom_mark_ellipse(aes(label = cyl), alpha = 0.1)
+```
+
+### ggforce — zoom into a region
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point() +
+  facet_zoom(xlim = c(2, 3), ylim = c(20, 35))
+```
+
+### ggpubr — a box plot with a statistical test
+
+```r
+library(ggpubr)
+
+ggboxplot(dt, x = "cyl", y = "mpg", fill = "cyl", add = "jitter") +
+  stat_compare_means(method = "anova")
+```
+
+### ggsignif — significance bars
+
+```r
+library(ggsignif)
+
+ggplot(dt, aes(x = cyl, y = mpg)) +
+  geom_boxplot() +
+  geom_signif(comparisons = list(c("4", "6"), c("6", "8")), test = "t.test")
+```
+
+### ggfortify — autoplot a model
+
+```r
+library(ggfortify)
+
+pca <- prcomp(dt[, .(mpg, disp, hp, wt, qsec)], scale. = TRUE)
+autoplot(pca, data = dt, colour = "cyl", loadings = TRUE, loadings.label = TRUE)
+```
+
+### ggdendro — a dendrogram
+
+```r
+library(ggdendro)
+
+tree <- hclust(dist(scale(dt[, .(mpg, hp, wt, qsec)])))
+ggdendrogram(tree)
+```
+
+### GGally — correlation matrix
+
+```r
+library(GGally)
+
+ggcorr(dt[, .(mpg, disp, hp, drat, wt, qsec)], label = TRUE)
+```
+
+### Code-only demos (install the package first)
+
+```r
+# gghighlight — highlight what matters
+library(gghighlight)
+ggplot(dt, aes(x = wt, y = mpg, colour = car)) + geom_point() + gghighlight(mpg > 28, label_key = car)
+```
+
+```r
+# ggnewscale — two colour scales in one plot
+library(ggnewscale)
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point(aes(colour = cyl)) +
+  new_scale_colour() +
+  geom_smooth(aes(colour = after_stat(y)), method = "lm", se = FALSE)
+```
+
+```r
+# ggside — marginal densities
+library(ggside)
+ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point() +
+  geom_xsidedensity() +
+  geom_ysidedensity()
+```
+
+```r
+# ggdist — distribution + interval
+library(ggdist)
+ggplot(dt, aes(x = mpg, y = cyl)) + stat_halfeye()
+```
+
+```r
+# ggbump — bump chart
+library(ggbump)
+bump <- data.table(team = rep(c("A", "B", "C"), each = 4), season = rep(1:4, times = 3),
+                   points = c(10, 14, 18, 20, 15, 12, 20, 24, 12, 18, 14, 16))
+bump[, rank := frank(-points), by = season]
+ggplot(bump, aes(x = season, y = rank, colour = team)) + geom_bump() + geom_point(size = 5)
+```
+
+```r
+# ggwordcloud
+library(ggwordcloud)
+words <- data.table(word = c("data", "chart", "plot", "geom", "theme", "scale", "facet", "layer"),
+                    n    = c(30, 25, 20, 18, 15, 12, 10, 8))
+ggplot(words, aes(label = word, size = n)) + geom_text_wordcloud() + scale_size_area(max_size = 16)
+```
+
+```r
+# ggstatsplot — plot and test in one call
+library(ggstatsplot)
+ggbetweenstats(data = dt, x = cyl, y = mpg)
+```
+
+```r
+# ggimage — emoji or images as points
+library(ggimage)
+dt[, emoji := "1f697"]
+ggplot(dt, aes(x = wt, y = mpg)) + geom_emoji(aes(image = emoji), size = 0.04)
+```

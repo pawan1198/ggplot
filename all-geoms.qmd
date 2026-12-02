@@ -1,0 +1,392 @@
+---
+title: "All geom Functions"
+subtitle: "Every geom_* in ggplot2 with a minimal working example, plus the stat, position, coord, scale, facet and guide families"
+description: "A complete reference of ggplot2 geom functions. Each example is a few lines of data.table + ggplot2."
+---
+
+## Setup
+
+```r
+library(data.table)
+library(ggplot2)
+
+theme_set(theme_minimal(base_size = 11))
+
+dt   <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+dia  <- as.data.table(diamonds)
+dia  <- dia[sample(.N, 3000)]
+
+eco  <- as.data.table(economics)
+eco  <- eco[date >= "2000-01-01"]
+
+faith <- as.data.table(faithfuld)
+
+err <- dt[, .(avg = mean(mpg), lo = mean(mpg) - sd(mpg), hi = mean(mpg) + sd(mpg)), by = cyl]
+```
+
+::: {.callout-note}
+## How geoms, stats and positions fit together
+Every layer is **geom + stat + position**. `geom_bar()` is `stat_count()` drawn as bars; `geom_histogram()` is `stat_bin()` drawn as bars. Use `geom_*()` for the shape you want and `stat_*()` when you want to control the calculation. The examples below use `geom_*()`.
+:::
+
+---
+
+## Points
+
+```r
+# geom_point — scatter
+ggplot(dt, aes(wt, mpg)) + geom_point()
+
+# geom_jitter — scatter with random offset
+ggplot(dt, aes(cyl, mpg)) + geom_jitter(width = 0.15)
+
+# geom_count — point size = number of overlapping observations
+ggplot(dia, aes(cut, color)) + geom_count()
+
+# geom_blank — draws nothing, only sets the axis range
+ggplot(dt, aes(wt, mpg)) + geom_blank()
+
+# geom_rug — marginal tick marks
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_rug()
+```
+
+## Lines and paths
+
+```r
+# geom_line — connects points sorted by x
+ggplot(eco, aes(date, unemploy)) + geom_line()
+
+# geom_path — connects points in data order
+ggplot(eco, aes(unemploy / pop, psavert)) + geom_path()
+
+# geom_step — staircase line
+ggplot(eco, aes(date, unemploy)) + geom_step()
+
+# geom_smooth — fitted trend with band
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_smooth(method = "lm")
+
+# geom_quantile — quantile regression lines
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_quantile(quantiles = c(0.25, 0.5, 0.75))
+
+# geom_function — draw a mathematical function
+ggplot() + xlim(-3, 3) + geom_function(fun = dnorm)
+```
+
+```r
+# geom_spoke — line given by a position, an angle and a radius
+spoke <- data.table(x = rep(1:5, times = 5), y = rep(1:5, each = 5))
+spoke[, `:=`(angle = (x + y) * pi / 5, radius = 0.4)]
+
+ggplot(spoke, aes(x, y)) + geom_spoke(aes(angle = angle, radius = radius))
+```
+
+## Reference lines and segments
+
+```r
+# geom_hline — horizontal reference line
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_hline(yintercept = 20, linetype = "dashed")
+
+# geom_vline — vertical reference line
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_vline(xintercept = 3, linetype = "dashed")
+
+# geom_abline — line from slope and intercept
+ggplot(dt, aes(wt, mpg)) + geom_point() + geom_abline(slope = -5, intercept = 37)
+
+# geom_segment — straight segment
+ggplot(dt, aes(wt, mpg)) + geom_point() +
+  geom_segment(aes(x = 2, y = 30, xend = 3.5, yend = 20), arrow = arrow(length = unit(0.3, "cm")))
+
+# geom_curve — curved segment
+ggplot(dt, aes(wt, mpg)) + geom_point() +
+  geom_curve(aes(x = 2, y = 30, xend = 3.5, yend = 20), curvature = 0.3, arrow = arrow(length = unit(0.3, "cm")))
+```
+
+## Bars and rectangles
+
+```r
+# geom_bar — counts rows (stat_count)
+ggplot(dt, aes(cyl)) + geom_bar()
+
+# geom_col — uses a y value you supply
+ggplot(err, aes(cyl, avg)) + geom_col()
+
+# geom_rect — rectangle from four corners
+rects <- data.table(xmin = c(1, 3), xmax = c(2, 4), ymin = c(1, 2), ymax = c(3, 5))
+ggplot(rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)) + geom_rect()
+
+# geom_tile — rectangle from a centre and size
+grid <- CJ(x = 1:6, y = 1:6)
+grid[, z := x * y]
+ggplot(grid, aes(x, y, fill = z)) + geom_tile()
+
+# geom_raster — fast tile for regular grids
+ggplot(grid, aes(x, y, fill = z)) + geom_raster()
+```
+
+## Distributions
+
+```r
+# geom_histogram
+ggplot(dt, aes(mpg)) + geom_histogram(bins = 10)
+
+# geom_freqpoly
+ggplot(dt, aes(mpg, colour = cyl)) + geom_freqpoly(bins = 10)
+
+# geom_density
+ggplot(dt, aes(mpg, fill = cyl)) + geom_density(alpha = 0.5)
+
+# geom_dotplot
+ggplot(dt, aes(mpg)) + geom_dotplot(binwidth = 1)
+
+# geom_boxplot
+ggplot(dt, aes(cyl, mpg)) + geom_boxplot()
+
+# geom_violin
+ggplot(dt, aes(cyl, mpg)) + geom_violin()
+
+# geom_qq and geom_qq_line
+ggplot(dt, aes(sample = mpg)) + geom_qq() + geom_qq_line()
+```
+
+## 2D binning, density and contours
+
+```r
+# geom_bin_2d — rectangular bins
+ggplot(dia, aes(carat, price)) + geom_bin_2d()
+
+# geom_hex — hexagonal bins
+ggplot(dia, aes(carat, price)) + geom_hex()
+
+# geom_density_2d — contour lines of a 2D density
+ggplot(faith, aes(waiting, eruptions)) + geom_density_2d()
+
+# geom_density_2d_filled — filled 2D density
+ggplot(as.data.table(faithful), aes(waiting, eruptions)) + geom_density_2d_filled()
+
+# geom_contour — contour lines of a z surface
+ggplot(faith, aes(waiting, eruptions, z = density)) + geom_contour()
+
+# geom_contour_filled — filled contours
+ggplot(faith, aes(waiting, eruptions, z = density)) + geom_contour_filled()
+```
+
+## Areas, ribbons and polygons
+
+```r
+# geom_area — filled area down to zero
+ggplot(eco, aes(date, unemploy)) + geom_area(fill = "#2d6be4", alpha = 0.5)
+
+# geom_ribbon — band between ymin and ymax
+ggplot(eco, aes(date, ymin = unemploy * 0.95, ymax = unemploy * 1.05)) + geom_ribbon(fill = "#e84855", alpha = 0.5)
+
+# geom_polygon — filled shape from vertices
+poly <- data.table(x = c(1, 2, 3, 2), y = c(1, 3, 1, 0.5))
+ggplot(poly, aes(x, y)) + geom_polygon(fill = "#12a36a")
+```
+
+## Intervals and error bars
+
+```r
+# geom_errorbar — vertical error bar
+ggplot(err, aes(cyl, avg, ymin = lo, ymax = hi)) + geom_errorbar(width = 0.2)
+
+# geom_errorbarh — horizontal error bar (deprecated in ggplot2 4.0: use geom_errorbar(orientation = "y"))
+ggplot(err, aes(y = cyl, x = avg, xmin = lo, xmax = hi)) + geom_errorbarh(height = 0.2)
+
+# geom_linerange — vertical line, no caps
+ggplot(err, aes(cyl, ymin = lo, ymax = hi)) + geom_linerange()
+
+# geom_pointrange — point with a line
+ggplot(err, aes(cyl, avg, ymin = lo, ymax = hi)) + geom_pointrange()
+
+# geom_crossbar — box with a centre line
+ggplot(err, aes(cyl, avg, ymin = lo, ymax = hi)) + geom_crossbar(width = 0.4)
+```
+
+## Text and labels
+
+```r
+# geom_text
+ggplot(dt, aes(wt, mpg, label = car)) + geom_text(size = 2.5)
+
+# geom_label — text with a background box
+top <- dt[order(-mpg)][1:6]
+ggplot(top, aes(wt, mpg, label = car)) + geom_label(size = 3)
+```
+
+## Maps
+
+```r
+# geom_map — polygons from a map table
+library(maps)
+
+states <- as.data.table(map_data("state"))
+
+ggplot(states, aes(map_id = region)) +
+  geom_map(map = states, fill = "grey85", colour = "white") +
+  expand_limits(x = states$long, y = states$lat) +
+  coord_quickmap()
+```
+
+```r
+# geom_sf, geom_sf_text, geom_sf_label — simple-features maps
+library(sf)
+
+nc <- st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+
+ggplot(nc) + geom_sf(aes(fill = AREA))
+ggplot(nc[1:12, ]) + geom_sf() + geom_sf_text(aes(label = NAME), size = 2.5)
+ggplot(nc[1:12, ]) + geom_sf() + geom_sf_label(aes(label = NAME), size = 2.5)
+```
+
+---
+
+## Complete geom table
+
+| Geom | Draws | Typical `stat` |
+|------|-------|----------------|
+| `geom_abline` | Line from slope + intercept | identity |
+| `geom_area` | Filled area | align |
+| `geom_bar` | Bars of counts | count |
+| `geom_bin_2d` | Rectangular 2D bins | bin_2d |
+| `geom_blank` | Nothing | identity |
+| `geom_boxplot` | Box and whiskers | boxplot |
+| `geom_col` | Bars of values | identity |
+| `geom_contour` / `geom_contour_filled` | Contours | contour |
+| `geom_count` | Overlap counts | sum |
+| `geom_crossbar` | Box with centre line | identity |
+| `geom_curve` | Curved segment | identity |
+| `geom_density` | Smoothed density | density |
+| `geom_density_2d` / `_filled` | 2D density | density_2d |
+| `geom_dotplot` | Dot stacks | bindot |
+| `geom_errorbar` / `geom_errorbarh` | Error bars | identity |
+| `geom_freqpoly` | Frequency polygon | bin |
+| `geom_function` | Function curve | function |
+| `geom_hex` | Hexagonal bins | binhex |
+| `geom_histogram` | Histogram | bin |
+| `geom_hline` / `geom_vline` | Reference lines | identity |
+| `geom_jitter` | Jittered points | identity |
+| `geom_label` / `geom_text` | Text | identity |
+| `geom_line` / `geom_path` / `geom_step` | Lines | identity |
+| `geom_linerange` / `geom_pointrange` | Intervals | identity |
+| `geom_map` | Map polygons | identity |
+| `geom_point` | Points | identity |
+| `geom_polygon` | Polygons | identity |
+| `geom_qq` / `geom_qq_line` | Quantile-quantile | qq / qq_line |
+| `geom_quantile` | Quantile regression | quantile |
+| `geom_raster` / `geom_rect` / `geom_tile` | Rectangles | identity |
+| `geom_ribbon` | Band | identity |
+| `geom_rug` | Marginal ticks | identity |
+| `geom_segment` | Segment | identity |
+| `geom_sf` / `geom_sf_label` / `geom_sf_text` | Simple features | sf |
+| `geom_smooth` | Trend + band | smooth |
+| `geom_spoke` | Angle + radius segment | identity |
+| `geom_violin` | Violin | ydensity |
+
+---
+
+## stat_* functions
+
+| Function | Calculates |
+|----------|-----------|
+| `stat_bin` / `stat_count` | Bins / counts |
+| `stat_bin_2d` / `stat_bin_hex` | 2D bins |
+| `stat_boxplot` | Box plot summary |
+| `stat_contour` / `stat_contour_filled` | Contour lines / bands |
+| `stat_density` / `stat_density_2d` / `stat_density_2d_filled` | Kernel density |
+| `stat_ecdf` | Cumulative distribution |
+| `stat_ellipse` | Confidence ellipse |
+| `stat_function` | Values of a function |
+| `stat_identity` / `stat_unique` | No change / drop duplicates |
+| `stat_qq` / `stat_qq_line` | Quantile-quantile |
+| `stat_quantile` | Quantile regression |
+| `stat_smooth` | Smoothed fit |
+| `stat_sum` | Overlap counts |
+| `stat_summary` / `stat_summary_bin` / `stat_summary_2d` / `stat_summary_hex` | Summaries |
+| `stat_ydensity` | Violin densities |
+| `stat_align` | Aligned areas |
+
+```r
+# stat_summary — compute a summary without pre-aggregating
+ggplot(dt, aes(cyl, mpg)) +
+  stat_summary(fun = mean, geom = "col", fill = "#2d6be4") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2)
+
+# stat_ecdf
+ggplot(dt, aes(mpg, colour = cyl)) + stat_ecdf()
+
+# stat_ellipse
+ggplot(dt, aes(wt, mpg, colour = cyl)) + geom_point() + stat_ellipse()
+
+# stat_function with an existing function
+ggplot() + xlim(0, 10) + stat_function(fun = sqrt, colour = "#e84855")
+```
+
+## position_* functions
+
+| Function | Effect |
+|----------|--------|
+| `position_identity` | No adjustment |
+| `position_stack` | Stack on top of each other |
+| `position_fill` | Stack and scale to 100% |
+| `position_dodge` / `position_dodge2` | Side by side |
+| `position_jitter` / `position_jitterdodge` | Random offset / jitter + dodge |
+| `position_nudge` | Shift by a fixed amount |
+
+```r
+counts <- dt[, .N, by = .(cyl, gear)]
+
+ggplot(counts, aes(cyl, N, fill = factor(gear))) + geom_col(position = position_dodge(width = 0.8), width = 0.7)
+ggplot(counts, aes(cyl, N, fill = factor(gear))) + geom_col(position = position_fill())
+```
+
+## coord_* functions
+
+| Function | Effect |
+|----------|--------|
+| `coord_cartesian` | Standard axes; zoom without dropping data |
+| `coord_flip` | Swap x and y |
+| `coord_fixed` / `coord_equal` | Fixed aspect ratio |
+| `coord_polar` / `coord_radial` | Polar coordinates |
+| `coord_trans` | Transform the axes (log, sqrt) |
+| `coord_map` / `coord_quickmap` | Map projections |
+| `coord_sf` | Coordinates for `geom_sf` |
+
+## facet_* functions
+
+| Function | Effect |
+|----------|--------|
+| `facet_wrap` | One variable wrapped into panels |
+| `facet_grid` | Rows by columns |
+| `facet_null` | No faceting |
+| `label_both`, `label_value`, `label_parsed`, `label_wrap_gen`, `label_context` | Strip label styles |
+
+```r
+ggplot(dt, aes(wt, mpg)) + geom_point() + facet_wrap(~ cyl, labeller = label_both)
+ggplot(dt, aes(wt, mpg)) + geom_point() + facet_grid(am ~ cyl, labeller = label_both)
+```
+
+## scale_* families
+
+| Aesthetic | Functions |
+|-----------|-----------|
+| Position | `scale_x_continuous`, `scale_x_log10`, `scale_x_sqrt`, `scale_x_reverse`, `scale_x_binned`, `scale_x_discrete`, `scale_x_date`, `scale_x_datetime`, `scale_x_time` (same for `y`) |
+| Colour / fill (discrete) | `scale_colour_hue`, `scale_colour_brewer`, `scale_colour_grey`, `scale_colour_manual`, `scale_colour_viridis_d`, `scale_colour_ordinal`, `scale_colour_identity` |
+| Colour / fill (continuous) | `scale_colour_gradient`, `scale_colour_gradient2`, `scale_colour_gradientn`, `scale_colour_distiller`, `scale_colour_viridis_c` |
+| Colour / fill (binned) | `scale_colour_steps`, `scale_colour_steps2`, `scale_colour_stepsn`, `scale_colour_fermenter`, `scale_colour_viridis_b` |
+| Size, alpha, shape, line | `scale_size`, `scale_size_area`, `scale_radius`, `scale_alpha`, `scale_shape`, `scale_shape_manual`, `scale_linetype`, `scale_linewidth` |
+
+## guide_* functions
+
+`guide_legend`, `guide_colourbar`, `guide_coloursteps`, `guide_bins`, `guide_axis`, `guide_axis_logticks`, `guide_none`
+
+```r
+ggplot(dt, aes(wt, mpg, colour = hp)) + geom_point() + guides(colour = guide_colourbar(reverse = TRUE))
+ggplot(dt, aes(wt, mpg, colour = cyl)) + geom_point() + guides(colour = guide_legend(nrow = 1)) + theme(legend.position = "top")
+```
+
+## annotation_* functions
+
+`annotation_custom` (place a grob), `annotation_logticks` (log tick marks), `annotation_map`, `annotation_raster` (place an image), and `annotate()` for text, rectangles and segments.

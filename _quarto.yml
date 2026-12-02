@@ -34,16 +34,38 @@ website:
             text: "Faceting"
           - href: coordinates.qmd
             text: "Coordinates"
-      - text: "Charts"
+      - text: "Chart Gallery"
         menu:
+          - href: chart-gallery.qmd
+            text: "Chart Types Gallery"
+          - href: distributions.qmd
+            text: "Distributions"
+          - href: charts-2d.qmd
+            text: "2D & Relationships"
+          - href: charts-3d.qmd
+            text: "3D Charts"
+          - href: animation.qmd
+            text: "Animated Charts"
+          - href: interactive.qmd
+            text: "Interactive Charts"
           - href: barplots.qmd
             text: "Bar Charts"
           - href: combining.qmd
             text: "Combining Plots"
-      - href: themes.qmd
-        text: "Themes"
+      - text: "Complete References"
+        menu:
+          - href: all-geoms.qmd
+            text: "All geom Functions"
+          - href: all-themes.qmd
+            text: "All Themes"
+          - href: themes.qmd
+            text: "Themes & Styling"
+          - href: gg-ecosystem.qmd
+            text: "gg-Package Ecosystem"
+          - href: viz-libraries.qmd
+            text: "Related Libraries"
       - href: reference.qmd
-        text: "Reference"
+        text: "Quick Reference"
 
   sidebar:
     style: "docked"
@@ -74,14 +96,36 @@ website:
             text: "Faceting"
           - href: coordinates.qmd
             text: "Coordinates"
-      - section: "Customization"
+      - section: "Chart Gallery"
         contents:
-          - href: themes.qmd
-            text: "Themes & Styling"
+          - href: chart-gallery.qmd
+            text: "Chart Types Gallery"
+          - href: distributions.qmd
+            text: "Distributions"
+          - href: charts-2d.qmd
+            text: "2D & Relationships"
+          - href: charts-3d.qmd
+            text: "3D Charts"
+          - href: animation.qmd
+            text: "Animated Charts"
+          - href: interactive.qmd
+            text: "Interactive Charts"
           - href: barplots.qmd
             text: "Bar Charts"
           - href: combining.qmd
             text: "Combining Plots"
+      - section: "Complete References"
+        contents:
+          - href: all-geoms.qmd
+            text: "All geom Functions"
+          - href: all-themes.qmd
+            text: "All Themes"
+          - href: themes.qmd
+            text: "Themes & Styling"
+          - href: gg-ecosystem.qmd
+            text: "gg-Package Ecosystem"
+          - href: viz-libraries.qmd
+            text: "Related Libraries"
       - section: "Reference"
         contents:
           - href: reference.qmd
@@ -89,7 +133,7 @@ website:
 
   page-footer:
     left: "Built with [Quarto](https://quarto.org)"
-    center: "R & ggplot2 Complete Guide by **Pawan**"
+    center: "R & ggplot2 Complete Guide by **Pawan Jangra**"
     right: "2024"
 
 format:

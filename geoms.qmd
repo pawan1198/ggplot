@@ -64,12 +64,13 @@ ggplot(economics, aes(x = unemploy/pop, y = psavert)) +
 ## Bars — `geom_bar()` / `geom_col()`
 
 ```r
+library(data.table)
 # Count bars (default stat="count")
 ggplot(mtcars, aes(x = factor(cyl))) +
   geom_bar()
 
 # Identity bars (pre-summarised)
-df <- data.frame(group = LETTERS[1:4], values = c(5,2,7,2))
+df <- data.table(group = LETTERS[1:4], values = c(5,2,7,2))
 
 ggplot(df, aes(x = group, y = values)) +
   geom_bar(stat = "identity")
@@ -193,10 +194,11 @@ ggplot(economics, aes(x = date)) +
   geom_line(aes(y = unemploy), colour = "#2d6be4")
 
 # Stacked area chart
-library(tidyr)
-economics_long |>
-  dplyr::filter(variable %in% c("pce","pop")) |>
-  ggplot(aes(x = date, y = value01, fill = variable)) +
+library(data.table)
+
+long <- as.data.table(economics_long)[variable %in% c("pce", "pop")]
+
+ggplot(long, aes(x = date, y = value01, fill = variable)) +
   geom_area(alpha = 0.7, position = "stack")
 ```
 
@@ -208,7 +210,7 @@ economics_long |>
 # Correlation matrix heatmap
 library(tidyr)
 
-cor_df <- as.data.frame(cor(mtcars))
+cor_df <- as.data.table(cor(mtcars))
 cor_df$var1 <- rownames(cor_df)
 cor_long <- pivot_longer(cor_df, -var1, names_to = "var2", values_to = "corr")
 
@@ -269,13 +271,11 @@ ggplot(mtcars, aes(x = factor(cyl), y = mpg, colour = factor(cyl))) +
 ## Error bars — `geom_errorbar()` / `geom_crossbar()`
 
 ```r
-library(dplyr)
+library(data.table)
 
 # Compute mean and SE per group
-summary_df <- mtcars |>
-  group_by(cyl) |>
-  summarise(mean_mpg = mean(mpg),
-            se_mpg   = sd(mpg) / sqrt(n()))
+summary_df <- as.data.table(mtcars)[, .(mean_mpg = mean(mpg),
+                                        se_mpg   = sd(mpg) / sqrt(.N)), by = cyl]
 
 # Error bar plot
 ggplot(summary_df, aes(x = factor(cyl), y = mean_mpg)) +

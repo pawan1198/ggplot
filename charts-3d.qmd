@@ -1,0 +1,213 @@
+---
+title: "3D Charts"
+subtitle: "plotly, rgl, scatterplot3d, rayshader and gg3D — 3D scatter, surface, line and terrain plots"
+description: "How to make 3D charts in R. ggplot2 is a 2D system, so 3D uses companion packages. Simple data.table-driven examples."
+---
+
+::: {.callout-important}
+## ggplot2 is 2D
+ggplot2 itself draws flat graphics. For true 3D use one of the packages below. Several of them can also take a finished ggplot and extrude it (`rayshader::plot_gg()`).
+:::
+
+| Package | Output | Best for |
+|---------|--------|----------|
+| `plotly` | Interactive HTML | 3D scatter, surface, line; works in Quarto and Shiny |
+| `rgl` | Interactive OpenGL window or widget | Rotatable scatter and surfaces |
+| `scatterplot3d` | Static base-R plot | Quick 3D scatter for reports |
+| `rayshader` | Static or rotatable 3D | ggplot to 3D, terrain and elevation maps |
+| `gg3D` | ggplot2 layer | A 3D-looking scatter inside ggplot2 |
+| `persp()` (base R) | Static surface | A simple surface with no extra package |
+
+## Setup
+
+```r
+library(data.table)
+library(ggplot2)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+```
+
+---
+
+## plotly
+
+```r
+install.packages("plotly")
+library(plotly)
+```
+
+### 3D scatter
+
+```r
+plot_ly(dt, x = ~wt, y = ~hp, z = ~mpg, color = ~cyl,
+        type = "scatter3d", mode = "markers",
+        marker = list(size = 5))
+```
+
+### 3D scatter with hover text
+
+```r
+plot_ly(dt, x = ~wt, y = ~hp, z = ~mpg, color = ~cyl, text = ~car,
+        type = "scatter3d", mode = "markers")
+```
+
+### 3D line
+
+```r
+set.seed(1)
+path <- data.table(t = seq(0, 10, by = 0.1))
+path[, `:=`(x = cos(t), y = sin(t), z = t)]
+
+plot_ly(path, x = ~x, y = ~y, z = ~z, type = "scatter3d", mode = "lines",
+        line = list(width = 5, color = ~z, colorscale = "Viridis"))
+```
+
+### Surface from a built-in matrix
+
+```r
+plot_ly(z = ~volcano, type = "surface")
+```
+
+### Surface from a data.table grid
+
+```r
+grid <- CJ(x = seq(-3, 3, length.out = 40), y = seq(-3, 3, length.out = 40))
+grid[, z := sin(sqrt(x^2 + y^2))]
+
+wide <- dcast(grid, y ~ x, value.var = "z")
+z_matrix <- as.matrix(wide[, !"y"])
+
+plot_ly(z = z_matrix, type = "surface")
+```
+
+### Save as a standalone HTML file
+
+```r
+p3d <- plot_ly(dt, x = ~wt, y = ~hp, z = ~mpg, color = ~cyl, type = "scatter3d", mode = "markers")
+htmlwidgets::saveWidget(p3d, "scatter3d.html", selfcontained = TRUE)
+```
+
+---
+
+## rgl
+
+```r
+install.packages("rgl")
+library(rgl)
+```
+
+### Rotatable 3D scatter
+
+```r
+plot3d(dt$wt, dt$hp, dt$mpg,
+       col = as.integer(dt$cyl) + 1, size = 8, type = "s",
+       xlab = "Weight", ylab = "Horsepower", zlab = "MPG")
+```
+
+### 3D surface
+
+```r
+persp3d(volcano, col = "lightblue", aspect = c(1, 1, 0.3))
+```
+
+### Embed in a Quarto page
+
+```r
+rglwidget()
+```
+
+---
+
+## scatterplot3d
+
+```r
+install.packages("scatterplot3d")
+library(scatterplot3d)
+
+dt[, colour := fcase(cyl == "4", "#e84855", cyl == "6", "#2d6be4", cyl == "8", "#12a36a")]
+```
+
+```r
+scatterplot3d(dt$wt, dt$hp, dt$mpg, color = dt$colour, pch = 16,
+              xlab = "Weight", ylab = "Horsepower", zlab = "MPG")
+```
+
+```r
+scatterplot3d(dt$wt, dt$hp, dt$mpg, color = dt$colour, pch = 16,
+               type = "h", angle = 55)
+```
+
+---
+
+## Base R persp()
+
+```r
+persp(volcano, theta = 35, phi = 30, expand = 0.5, col = "lightblue", shade = 0.4, border = NA)
+```
+
+---
+
+## rayshader — ggplot2 to 3D
+
+```r
+install.packages("rayshader")
+library(rayshader)
+```
+
+### Extrude a ggplot
+
+```r
+dia <- as.data.table(diamonds)
+
+gg <- ggplot(dia, aes(x = carat, y = price)) +
+  geom_hex(bins = 20) +
+  scale_fill_viridis_c()
+
+plot_gg(gg, width = 5, height = 4, scale = 250, multicore = TRUE)
+```
+
+### 3D terrain from a matrix
+
+```r
+shade <- sphere_shade(volcano, texture = "imhof1")
+plot_3d(shade, volcano, zscale = 1, theta = 30, phi = 35, zoom = 0.7)
+```
+
+### Save a snapshot
+
+```r
+render_snapshot("terrain.png")
+```
+
+---
+
+## gg3D — 3D axes inside ggplot2
+
+```r
+remotes::install_github("AckerDWM/gg3D")
+library(gg3D)
+```
+
+```r
+ggplot(dt, aes(x = wt, y = hp, z = mpg, colour = cyl)) +
+  axes_3D() +
+  stat_3D() +
+  labs_3D(labs = c("Weight", "Horsepower", "MPG"), hjust = c(0, 1, 1), vjust = c(1, 1, -0.2), angle = c(0, 0, 90)) +
+  theme_void()
+```
+
+---
+
+## Design advice
+
+::: {.callout-warning}
+## Use 3D sparingly
+Perspective hides values behind other values and makes reading exact numbers hard. Prefer a **2D alternative** when you can:
+
+- 3D scatter → coloured/sized 2D scatter or [scatter matrix](charts-2d.qmd)
+- 3D surface → [contour or heatmap](charts-2d.qmd)
+- 3D bar → grouped bars
+
+Use real 3D when the audience can **rotate** it (plotly, rgl) or the data is genuinely spatial (terrain, scans).
+:::

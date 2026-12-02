@@ -1,0 +1,300 @@
+---
+title: "2D & Relationship Charts"
+subtitle: "Scatter, bubble, hexbin, 2D density, contour, heatmap, marginal plots, scatter-matrix, parallel coordinates"
+description: "Two-variable and multi-variable charts with simple data.table + ggplot2 code."
+---
+
+## Setup
+
+```r
+library(data.table)
+library(ggplot2)
+
+theme_set(theme_minimal(base_size = 12))
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+dia <- as.data.table(diamonds)
+dia <- dia[sample(.N, 5000)]
+
+geyser <- as.data.table(faithful)
+```
+
+---
+
+## Scatter plots
+
+### Basic scatter
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point(size = 3, colour = "#2d6be4")
+```
+
+### Colour, shape and size
+
+```r
+ggplot(dt, aes(x = wt, y = mpg, colour = cyl, shape = cyl)) +
+  geom_point(size = 3)
+```
+
+### Bubble chart
+
+```r
+ggplot(dt, aes(x = wt, y = mpg, size = hp, colour = cyl)) +
+  geom_point(alpha = 0.7) +
+  scale_size_area(max_size = 12)
+```
+
+### Scatter with trend line
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm", colour = "#e84855")
+```
+
+### Trend line per group
+
+```r
+ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE)
+```
+
+### LOESS smoother
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point() +
+  geom_smooth(method = "loess", colour = "#12a36a")
+```
+
+### Confidence ellipses
+
+```r
+ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point() +
+  stat_ellipse(level = 0.9)
+```
+
+### Quantile regression lines
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point() +
+  geom_quantile(quantiles = c(0.25, 0.5, 0.75))
+```
+
+### Labelled points with ggrepel
+
+```r
+library(ggrepel)
+
+ggplot(dt, aes(x = wt, y = mpg, label = car)) +
+  geom_point(colour = "#2d6be4") +
+  geom_text_repel(size = 3, max.overlaps = 15)
+```
+
+### Highlight a subset
+
+```r
+dt[, highlight := fifelse(mpg > 25, "High MPG", "Other")]
+
+ggplot(dt, aes(x = wt, y = mpg, colour = highlight)) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c("High MPG" = "#e84855", "Other" = "grey70"))
+```
+
+### Faceted scatter
+
+```r
+ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ cyl)
+```
+
+### Connected scatter
+
+```r
+eco <- as.data.table(economics)
+eco[, yr := year(date)]
+conn <- eco[, .(unemployment = mean(unemploy / pop), savings = mean(psavert)), by = yr]
+
+ggplot(conn, aes(x = unemployment, y = savings)) +
+  geom_path(colour = "grey60") +
+  geom_point(aes(colour = yr), size = 3)
+```
+
+---
+
+## Overplotting: dense scatter charts
+
+### Transparency
+
+```r
+ggplot(dia, aes(x = carat, y = price)) +
+  geom_point(alpha = 0.1)
+```
+
+### Hexagonal binning
+
+```r
+ggplot(dia, aes(x = carat, y = price)) +
+  geom_hex(bins = 30) +
+  scale_fill_viridis_c()
+```
+
+### Rectangular binning
+
+```r
+ggplot(dia, aes(x = carat, y = price)) +
+  geom_bin_2d(bins = 30) +
+  scale_fill_viridis_c()
+```
+
+### Point-size count
+
+```r
+ggplot(dia, aes(x = cut, y = color)) +
+  geom_count(colour = "#2d6be4")
+```
+
+---
+
+## 2D density and contours
+
+### Density contours
+
+```r
+ggplot(geyser, aes(x = waiting, y = eruptions)) +
+  geom_point(alpha = 0.4) +
+  geom_density_2d(colour = "#e84855")
+```
+
+### Filled density
+
+```r
+ggplot(geyser, aes(x = waiting, y = eruptions)) +
+  geom_density_2d_filled(alpha = 0.8) +
+  geom_point(size = 0.8, colour = "white")
+```
+
+### Density as raster
+
+```r
+ggplot(geyser, aes(x = waiting, y = eruptions)) +
+  stat_density_2d(aes(fill = after_stat(density)), geom = "raster", contour = FALSE) +
+  scale_fill_viridis_c() +
+  coord_cartesian(expand = FALSE)
+```
+
+### Contour of a surface
+
+```r
+ggplot(faithfuld, aes(x = waiting, y = eruptions, z = density)) +
+  geom_contour(colour = "#2d6be4")
+```
+
+### Filled contour
+
+```r
+ggplot(faithfuld, aes(x = waiting, y = eruptions, z = density)) +
+  geom_contour_filled()
+```
+
+---
+
+## Heatmaps
+
+### Heatmap with geom_tile
+
+```r
+heat <- dt[, .(avg_mpg = mean(mpg)), by = .(cyl, gear)]
+
+ggplot(heat, aes(x = factor(gear), y = cyl, fill = avg_mpg)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = round(avg_mpg, 1)), colour = "white") +
+  labs(x = "Gears", y = "Cylinders", fill = "Avg MPG")
+```
+
+### Raster heatmap
+
+```r
+ggplot(faithfuld, aes(x = waiting, y = eruptions, fill = density)) +
+  geom_raster() +
+  scale_fill_viridis_c(option = "magma")
+```
+
+### Diverging heatmap (correlation)
+
+```r
+cor_long <- as.data.table(as.table(cor(dt[, .(mpg, disp, hp, drat, wt, qsec)])))
+setnames(cor_long, c("var1", "var2", "r"))
+
+ggplot(cor_long, aes(x = var1, y = var2, fill = r)) +
+  geom_tile() +
+  scale_fill_gradient2(low = "#2d6be4", mid = "white", high = "#e84855", limits = c(-1, 1))
+```
+
+---
+
+## Marginal and multi-variable plots
+
+### Scatter with marginal distributions (patchwork)
+
+```r
+library(patchwork)
+
+main <- ggplot(dt, aes(x = wt, y = mpg)) + geom_point(colour = "#2d6be4")
+top  <- ggplot(dt, aes(x = wt)) + geom_density(fill = "#2d6be4", alpha = 0.4) + theme_void()
+side <- ggplot(dt, aes(x = mpg)) + geom_density(fill = "#2d6be4", alpha = 0.4) + coord_flip() + theme_void()
+
+top + plot_spacer() + main + side +
+  plot_layout(ncol = 2, widths = c(4, 1), heights = c(1, 4))
+```
+
+### Marginal plots with ggExtra
+
+```r
+library(ggExtra)
+
+p <- ggplot(dt, aes(x = wt, y = mpg)) + geom_point()
+ggMarginal(p, type = "histogram")
+```
+
+### Scatter-plot matrix with GGally
+
+```r
+library(GGally)
+
+ggpairs(dt, columns = c("mpg", "wt", "hp", "qsec"), aes(colour = cyl, alpha = 0.5))
+```
+
+### Parallel coordinates
+
+```r
+pc <- as.data.frame(dt[, .(mpg, disp, hp, wt, qsec, cyl)])
+
+ggparcoord(pc, columns = 1:5, groupColumn = 6, scale = "std")
+```
+
+### Correlation plot with GGally
+
+```r
+ggcorr(dt[, .(mpg, disp, hp, drat, wt, qsec)], label = TRUE)
+```
+
+---
+
+## Choosing a relationship chart
+
+| Data size | Variables | Chart |
+|-----------|-----------|-------|
+| < 1,000 points | 2 numeric | scatter + smooth |
+| < 1,000 points | 3-4 variables | colour / size / shape, bubble |
+| > 5,000 points | 2 numeric | hexbin, 2D density, alpha |
+| Grid of two categories | 1 numeric | heatmap |
+| Many numeric variables | 4+ | scatter matrix, parallel coordinates, correlation heatmap |

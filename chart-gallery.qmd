@@ -1,0 +1,345 @@
+---
+title: "Chart Types Gallery"
+subtitle: "Comparison, composition, time series, ranking and flow charts — every example built with data.table + ggplot2"
+description: "A purpose-driven gallery of chart types with simple, loop-free data.table + ggplot2 code."
+---
+
+## How to read this page
+
+Pick a chart by the **question** you want to answer:
+
+| Question | Chart family | Examples on this page |
+|----------|--------------|-----------------------|
+| How do categories compare? | Comparison | bar, lollipop, dumbbell, slope, radar |
+| What is the share of the whole? | Composition | pie, donut, stacked, waffle, treemap |
+| How does it change over time? | Time series | line, area, step, calendar heatmap, candlestick |
+| What is the order? | Ranking | sorted bar, bump |
+| How do values flow? | Flow / network | funnel, alluvial, network |
+| How is it spread? | Distribution | see [Distributions](distributions.qmd) |
+| How do two variables relate? | Relationship | see [2D Charts](charts-2d.qmd) |
+
+All code follows three rules: **data.table** for data work, **ggplot2** for plotting, and no custom functions, loops or apply-family calls.
+
+## Setup
+
+```r
+library(data.table)
+library(ggplot2)
+
+theme_set(theme_minimal(base_size = 12))
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+dt[, am := fifelse(am == 1, "Manual", "Automatic")]
+```
+
+---
+
+## Comparison charts
+
+### Bar chart
+
+```r
+bar <- dt[, .(avg_mpg = mean(mpg)), by = cyl]
+
+ggplot(bar, aes(x = cyl, y = avg_mpg, fill = cyl)) +
+  geom_col(show.legend = FALSE) +
+  labs(x = "Cylinders", y = "Average MPG")
+```
+
+### Sorted horizontal bar chart
+
+```r
+top10 <- dt[order(-mpg)][1:10]
+top10[, car := reorder(car, mpg)]
+
+ggplot(top10, aes(x = mpg, y = car)) +
+  geom_col(fill = "#2d6be4") +
+  labs(x = "Miles per gallon", y = NULL)
+```
+
+### Lollipop chart
+
+```r
+ggplot(top10, aes(x = mpg, y = car)) +
+  geom_segment(aes(x = 0, xend = mpg, yend = car), colour = "grey60") +
+  geom_point(size = 4, colour = "#e84855") +
+  labs(x = "Miles per gallon", y = NULL)
+```
+
+### Cleveland dot plot
+
+```r
+ggplot(top10, aes(x = mpg, y = car)) +
+  geom_point(size = 3, colour = "#12a36a") +
+  labs(x = "Miles per gallon", y = NULL)
+```
+
+### Dumbbell chart
+
+```r
+dumb <- dt[, .(Automatic = mean(mpg[am == "Automatic"]),
+               Manual    = mean(mpg[am == "Manual"])), by = cyl]
+
+ggplot(dumb, aes(y = cyl)) +
+  geom_segment(aes(x = Automatic, xend = Manual, yend = cyl), colour = "grey70", linewidth = 1.5) +
+  geom_point(aes(x = Automatic), colour = "#e84855", size = 4) +
+  geom_point(aes(x = Manual), colour = "#2d6be4", size = 4) +
+  labs(x = "Average MPG (red = automatic, blue = manual)", y = "Cylinders")
+```
+
+### Slope chart
+
+```r
+slope <- melt(dumb, id.vars = "cyl", variable.name = "type", value.name = "mpg")
+
+ggplot(slope, aes(x = type, y = mpg, group = cyl, colour = cyl)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3) +
+  labs(x = NULL, y = "Average MPG", colour = "Cylinders")
+```
+
+### Radar chart
+
+```r
+radar <- dt[, .(MPG = mean(mpg), HP = mean(hp) / 10, Weight = mean(wt) * 10, QSec = mean(qsec)), by = cyl]
+radar <- melt(radar, id.vars = "cyl", variable.name = "metric", value.name = "value")
+
+ggplot(radar, aes(x = metric, y = value, group = cyl, colour = cyl)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  coord_polar() +
+  labs(x = NULL, y = NULL, colour = "Cylinders")
+```
+
+---
+
+## Composition charts
+
+### Pie chart
+
+```r
+share <- dt[, .N, by = cyl]
+
+ggplot(share, aes(x = "", y = N, fill = cyl)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  theme_void() +
+  labs(fill = "Cylinders")
+```
+
+### Donut chart
+
+```r
+ggplot(share, aes(x = 2, y = N, fill = cyl)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  xlim(0.5, 2.5) +
+  theme_void() +
+  labs(fill = "Cylinders")
+```
+
+### Stacked, 100% and grouped bars
+
+```r
+counts <- dt[, .N, by = .(cyl, am)]
+
+ggplot(counts, aes(x = cyl, y = N, fill = am)) + geom_col()
+ggplot(counts, aes(x = cyl, y = N, fill = am)) + geom_col(position = "fill")
+ggplot(counts, aes(x = cyl, y = N, fill = am)) + geom_col(position = "dodge")
+```
+
+### Waffle chart
+
+```r
+waffle <- data.table(x = rep(1:10, times = 10), y = rep(1:10, each = 10))
+waffle[, group := fcase(.I <= 45, "Group A", .I <= 80, "Group B", default = "Group C")]
+
+ggplot(waffle, aes(x = x, y = y, fill = group)) +
+  geom_tile(colour = "white", linewidth = 1) +
+  coord_equal() +
+  theme_void() +
+  labs(fill = NULL)
+```
+
+### Treemap
+
+```r
+library(treemapify)
+
+ggplot(share, aes(area = N, fill = cyl, label = cyl)) +
+  geom_treemap() +
+  geom_treemap_text(colour = "white", place = "centre")
+```
+
+### Stacked area (composition over time)
+
+```r
+yearly <- as.data.table(economics_long)[variable %in% c("psavert", "uempmed")]
+yearly[, yr := year(date)]
+yearly <- yearly[, .(value = mean(value)), by = .(yr, variable)]
+
+ggplot(yearly, aes(x = yr, y = value, fill = variable)) +
+  geom_area(alpha = 0.8) +
+  labs(x = NULL, y = "Average value", fill = NULL)
+```
+
+---
+
+## Time series charts
+
+```r
+eco <- as.data.table(economics)
+eco[, `:=`(yr = year(date), mon = factor(month(date), labels = month.abb))]
+```
+
+### Line chart
+
+```r
+ggplot(eco, aes(x = date, y = unemploy)) +
+  geom_line(colour = "#2d6be4", linewidth = 0.8) +
+  labs(x = NULL, y = "Unemployed (thousands)")
+```
+
+### Area chart
+
+```r
+ggplot(eco, aes(x = date, y = unemploy)) +
+  geom_area(fill = "#2d6be4", alpha = 0.4) +
+  geom_line(colour = "#2d6be4")
+```
+
+### Step chart
+
+```r
+ggplot(eco[yr >= 2005], aes(x = date, y = psavert)) +
+  geom_step(colour = "#e84855")
+```
+
+### Annual average with labelled end point
+
+```r
+annual <- eco[, .(avg = mean(unemploy)), by = yr]
+
+ggplot(annual, aes(x = yr, y = avg)) +
+  geom_line(colour = "grey50") +
+  geom_point(colour = "#e84855") +
+  geom_text(data = annual[yr == max(yr)], aes(label = round(avg)), vjust = -1)
+```
+
+### Calendar heatmap (year × month)
+
+```r
+ggplot(eco[yr >= 2000], aes(x = mon, y = factor(yr), fill = unemploy)) +
+  geom_tile(colour = "white") +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "Unemployed")
+```
+
+### Candlestick chart
+
+```r
+set.seed(1)
+stock <- data.table(day = 1:30)
+stock[, open := 100 + cumsum(rnorm(.N))]
+stock[, close := open + rnorm(.N)]
+stock[, `:=`(high = pmax(open, close) + runif(.N), low = pmin(open, close) - runif(.N))]
+stock[, direction := fifelse(close >= open, "Up", "Down")]
+
+ggplot(stock, aes(x = day)) +
+  geom_segment(aes(xend = day, y = low, yend = high), colour = "grey40") +
+  geom_segment(aes(xend = day, y = open, yend = close, colour = direction), linewidth = 3) +
+  scale_colour_manual(values = c(Up = "#12a36a", Down = "#e84855"))
+```
+
+---
+
+## Ranking charts
+
+### Bump chart
+
+```r
+bump <- data.table(team   = rep(c("A", "B", "C", "D"), each = 5),
+                   season = rep(1:5, times = 4),
+                   points = c(10, 14, 18, 20, 25,
+                              15, 12, 20, 24, 22,
+                              12, 18, 14, 16, 30,
+                              20, 15, 12, 10, 18))
+bump[, rank := frank(-points), by = season]
+
+ggplot(bump, aes(x = season, y = rank, group = team, colour = team)) +
+  geom_line(linewidth = 1.5) +
+  geom_point(size = 5) +
+  scale_y_reverse(breaks = 1:4) +
+  labs(x = "Season", y = "Rank (1 = best)", colour = "Team")
+```
+
+---
+
+## Flow charts
+
+### Funnel chart
+
+```r
+funnel <- data.table(stage = c("Visits", "Sign-ups", "Trials", "Paid"), n = c(1000, 600, 300, 120))
+funnel[, stage := factor(stage, levels = rev(stage))]
+
+ggplot(funnel, aes(x = 0, y = stage, width = n, height = 0.8, fill = stage)) +
+  geom_tile(show.legend = FALSE) +
+  geom_text(aes(label = n), colour = "white") +
+  labs(x = NULL, y = NULL) +
+  theme_void()
+```
+
+### Alluvial (Sankey-style) diagram
+
+```r
+library(ggalluvial)
+
+flow <- dt[, .N, by = .(cyl, gear, am)]
+
+ggplot(flow, aes(axis1 = cyl, axis2 = gear, axis3 = am, y = N)) +
+  geom_alluvium(aes(fill = cyl)) +
+  geom_stratum() +
+  geom_text(stat = "stratum", aes(label = after_stat(stratum)), size = 3) +
+  scale_x_discrete(limits = c("Cylinders", "Gears", "Transmission")) +
+  theme_void()
+```
+
+### Network diagram
+
+```r
+library(ggraph)
+library(igraph)
+
+edges <- data.table(from = c("A", "A", "B", "C", "D", "E"),
+                    to   = c("B", "C", "D", "D", "E", "A"))
+net <- graph_from_data_frame(edges)
+
+ggraph(net, layout = "fr") +
+  geom_edge_link(arrow = arrow(length = unit(3, "mm")), end_cap = circle(4, "mm")) +
+  geom_node_point(size = 8, colour = "#2d6be4") +
+  geom_node_text(aes(label = name), colour = "white") +
+  theme_void()
+```
+
+---
+
+## Correlation matrix
+
+```r
+cor_mat  <- cor(dt[, .(mpg, disp, hp, wt, qsec)])
+cor_long <- as.data.table(as.table(cor_mat))
+setnames(cor_long, c("var1", "var2", "r"))
+
+ggplot(cor_long, aes(x = var1, y = var2, fill = r)) +
+  geom_tile() +
+  geom_text(aes(label = round(r, 2)), size = 3) +
+  scale_fill_gradient2(low = "#2d6be4", mid = "white", high = "#e84855", limits = c(-1, 1)) +
+  labs(x = NULL, y = NULL)
+```
+
+::: {.callout-note}
+## Next
+Continue to [Distributions](distributions.qmd), [2D Charts](charts-2d.qmd), [3D Charts](charts-3d.qmd), [Animation](animation.qmd) and [Interactive Charts](interactive.qmd).
+:::

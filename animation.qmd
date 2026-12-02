@@ -1,0 +1,237 @@
+---
+title: "Animated Charts"
+subtitle: "gganimate transitions, racing bars, growing lines, shadows, easing, rendering to GIF and video, plus plotly animation"
+description: "Animate ggplot2 charts with gganimate. All data preparation uses simple data.table code."
+---
+
+## Setup
+
+```r
+install.packages(c("gganimate", "gifski", "av", "gapminder"))
+```
+
+```r
+library(data.table)
+library(ggplot2)
+library(gganimate)
+
+dt <- as.data.table(mtcars, keep.rownames = "car")
+dt[, cyl := factor(cyl)]
+
+eco <- as.data.table(economics)
+
+gap <- as.data.table(gapminder::gapminder)
+```
+
+## How gganimate works
+
+You build a normal ggplot, then **add one transition** that says which column drives the animation. Everything else (labels, easing, shadows) is layered on with `+`.
+
+| Transition | Animates over | Typical use |
+|------------|---------------|-------------|
+| `transition_states()` | A categorical column | Compare groups one after another |
+| `transition_time()` | A numeric/date column | Smooth change over time |
+| `transition_reveal()` | A numeric/date column | Line "drawing itself" |
+| `transition_layers()` | Plot layers | Build a chart layer by layer |
+| `transition_filter()` | Filter conditions | Show subsets one at a time |
+| `transition_components()` | Group-level time | Each group has its own timeline |
+| `transition_manual()` | A column, no tweening | Frame-by-frame, like a slideshow |
+
+Label placeholders: `{closest_state}`, `{frame_time}`, `{frame}`, `{nframes}`, `{previous_state}`, `{next_state}`.
+
+---
+
+## Animated scatter by group
+
+```r
+p <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point(size = 4) +
+  transition_states(cyl, transition_length = 2, state_length = 1) +
+  labs(title = "Cylinders: {closest_state}", x = "Weight", y = "MPG")
+
+animate(p, fps = 10, duration = 6, width = 640, height = 420)
+```
+
+## Classic Gapminder bubble animation
+
+```r
+p <- ggplot(gap, aes(x = gdpPercap, y = lifeExp, size = pop, colour = continent)) +
+  geom_point(alpha = 0.7) +
+  scale_x_log10() +
+  scale_size(range = c(2, 14), guide = "none") +
+  transition_time(year) +
+  ease_aes("linear") +
+  labs(title = "Year: {frame_time}", x = "GDP per capita", y = "Life expectancy")
+
+animate(p, fps = 10, duration = 12, width = 720, height = 450)
+```
+
+## Line that draws itself
+
+```r
+p <- ggplot(eco, aes(x = date, y = unemploy)) +
+  geom_line(colour = "#2d6be4", linewidth = 1) +
+  geom_point(colour = "#e84855", size = 3) +
+  transition_reveal(date) +
+  labs(x = NULL, y = "Unemployed (thousands)")
+
+animate(p, fps = 15, duration = 8)
+```
+
+## Growing bars
+
+```r
+bars <- dt[, .(avg_mpg = mean(mpg)), by = .(cyl, gear)]
+
+p <- ggplot(bars, aes(x = cyl, y = avg_mpg, fill = cyl)) +
+  geom_col(show.legend = FALSE) +
+  transition_states(gear, transition_length = 3, state_length = 1) +
+  labs(title = "Gears: {closest_state}", x = "Cylinders", y = "Average MPG")
+
+animate(p, fps = 10, duration = 6)
+```
+
+## Racing bar chart
+
+Ranks are computed per year with one data.table call (`frank()` by group) — no loops needed.
+
+```r
+race <- gap[, .(country, year, gdp = gdpPercap)]
+race[, rank := frank(-gdp, ties.method = "first"), by = year]
+race <- race[rank <= 10]
+
+p <- ggplot(race, aes(x = rank, y = gdp, fill = country, group = country)) +
+  geom_col(width = 0.8, show.legend = FALSE) +
+  geom_text(aes(y = 0, label = country), hjust = 1.1) +
+  coord_flip(clip = "off") +
+  scale_x_reverse() +
+  transition_states(year, transition_length = 4, state_length = 1) +
+  ease_aes("cubic-in-out") +
+  labs(title = "Top 10 GDP per capita: {closest_state}", x = NULL, y = "GDP per capita") +
+  theme(axis.text.y = element_blank(), plot.margin = margin(5, 5, 5, 90))
+
+animate(p, fps = 10, duration = 15, width = 720, height = 450)
+```
+
+## Animated distribution
+
+```r
+p <- ggplot(dt, aes(x = mpg, fill = cyl)) +
+  geom_density(alpha = 0.6, show.legend = FALSE) +
+  transition_states(cyl, transition_length = 2, state_length = 1) +
+  labs(title = "Cylinders: {closest_state}")
+
+animate(p, fps = 10, duration = 6)
+```
+
+## Build a chart layer by layer
+
+```r
+p <- ggplot(dt, aes(x = wt, y = mpg)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", colour = "#e84855") +
+  transition_layers(layer_length = 1, transition_length = 2, from_blank = TRUE)
+
+animate(p, fps = 10, duration = 6)
+```
+
+---
+
+## Shadows, enter and exit, camera
+
+### shadow_wake — motion trail
+
+```r
+p <- ggplot(eco[date >= "2000-01-01"], aes(x = date, y = unemploy)) +
+  geom_point(colour = "#e84855", size = 4) +
+  transition_time(date) +
+  shadow_wake(wake_length = 0.1)
+
+animate(p, fps = 10, duration = 6)
+```
+
+### shadow_mark — leave past frames behind
+
+```r
+p <- ggplot(eco[date >= "2000-01-01"], aes(x = date, y = unemploy)) +
+  geom_point(colour = "#2d6be4") +
+  transition_time(date) +
+  shadow_mark(alpha = 0.3, size = 0.5)
+
+animate(p, fps = 10, duration = 6)
+```
+
+### enter / exit effects
+
+```r
+p <- ggplot(dt, aes(x = wt, y = mpg, colour = cyl)) +
+  geom_point(size = 4) +
+  transition_states(cyl, transition_length = 2, state_length = 1) +
+  enter_fade() + enter_grow() +
+  exit_fade() + exit_shrink()
+
+animate(p, fps = 10, duration = 6)
+```
+
+### view_follow — camera follows the data
+
+```r
+p <- ggplot(eco, aes(x = date, y = unemploy)) +
+  geom_line() +
+  transition_reveal(date) +
+  view_follow(fixed_y = TRUE)
+
+animate(p, fps = 15, duration = 8)
+```
+
+### Easing
+
+```r
+ease_aes("linear")            # constant speed
+ease_aes("cubic-in-out")      # slow start and end
+ease_aes("elastic-out")       # springy
+ease_aes("bounce-out")        # bouncing
+ease_aes(x = "sine-in-out", y = "linear")   # different per aesthetic
+```
+
+---
+
+## Saving and rendering
+
+```r
+anim <- animate(p, fps = 15, duration = 6, width = 720, height = 450, renderer = gifski_renderer())
+anim_save("chart.gif", animation = anim)
+
+video <- animate(p, fps = 25, duration = 6, width = 720, height = 450, renderer = av_renderer())
+anim_save("chart.mp4", animation = video)
+
+frames <- animate(p, nframes = 60, renderer = file_renderer("frames/"))
+```
+
+| Renderer | Output | Package |
+|----------|--------|---------|
+| `gifski_renderer()` | GIF (default) | `gifski` |
+| `av_renderer()` | MP4/WebM video | `av` |
+| `file_renderer()` | A folder of PNG frames | built in |
+| `magick_renderer()` | GIF via ImageMagick | `magick` |
+
+::: {.callout-tip}
+## Quarto and Word
+GIFs play in HTML output. For Word or PDF reports, save a single frame with `anim_save()` or `ggsave()`, or link to the MP4.
+:::
+
+---
+
+## Animation with plotly
+
+```r
+library(plotly)
+
+fig <- plot_ly(gap, x = ~gdpPercap, y = ~lifeExp, size = ~pop, color = ~continent,
+               frame = ~year, text = ~country, type = "scatter", mode = "markers",
+               marker = list(sizemode = "diameter", opacity = 0.7))
+fig <- layout(fig, xaxis = list(type = "log"))
+fig
+```
+
+plotly adds a **play button and slider** automatically, so viewers can scrub through time themselves.

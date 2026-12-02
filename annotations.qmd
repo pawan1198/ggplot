@@ -106,15 +106,15 @@ ggplot(mtcars, aes(x = wt, y = mpg, label = rownames(mtcars))) +
   )
 
 # Label only selected points
-library(dplyr)
-top <- mtcars |> filter(mpg > 25 | wt < 2)
+library(data.table)
 
-ggplot(mtcars, aes(x = wt, y = mpg)) +
+cars <- as.data.table(mtcars, keep.rownames = "car")
+top  <- cars[mpg > 25 | wt < 2]
+
+ggplot(cars, aes(x = wt, y = mpg)) +
   geom_point(colour = "grey60") +
   geom_point(data = top, colour = "#e84855", size = 3) +
-  geom_label_repel(data = top,
-                   aes(label = rownames(top)),
-                   size = 3, fill = "white")
+  geom_label_repel(data = top, aes(label = car), size = 3, fill = "white")
 ```
 
 ---
@@ -218,7 +218,7 @@ p + annotate("label",
 library(ggplot2)
 
 set.seed(1)
-df <- data.frame(x = rnorm(100), y = rnorm(100))
+df <- data.table(x = rnorm(100), y = rnorm(100))
 
 # Single vertical line
 ggplot(df, aes(x = x, y = y)) +
@@ -286,7 +286,7 @@ ggplot(mtcars, aes(x = wt, y = mpg)) +
 library(ggplot2)
 
 set.seed(1)
-df <- data.frame(x = rnorm(100), y = rnorm(100))
+df <- data.table(x = rnorm(100), y = rnorm(100))
 
 # Basic segment
 ggplot(df, aes(x = x, y = y)) +
@@ -327,7 +327,7 @@ ggplot(mtcars, aes(x = wt, y = mpg)) +
 library(ggplot2)
 
 set.seed(1)
-df <- data.frame(x = rnorm(100), y = rnorm(100))
+df <- data.table(x = rnorm(100), y = rnorm(100))
 
 # Basic curve
 ggplot(df, aes(x = x, y = y)) +

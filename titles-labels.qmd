@@ -179,7 +179,7 @@ ggplot(mtcars, aes(x = wt, y = mpg)) +
     ),
     plot.subtitle = element_text(size = 12, colour = "#6b6760", hjust = 0,
                                  margin = margin(b = 14)),
-    plot.caption  = element_text(size = 9,  colour = "#aaa", hjust = 1),
+    plot.caption  = element_text(size = 9,  colour = "#aaaaaa", hjust = 1),
     axis.title    = element_text(size = 11, face = "italic"),
     axis.text     = element_text(size = 10),
     axis.text.x   = element_text(angle = 0, hjust = 0.5)
@@ -217,7 +217,7 @@ ggplot(economics, aes(date, unemploy)) +
     plot.title    = element_text(
       family     = "serif",
       face       = "bold",
-      colour     = 4,          # colour index 4 = blue
+      colour     = "blue",
       size       = 15,
       hjust      = 1,
       vjust      = 1,
